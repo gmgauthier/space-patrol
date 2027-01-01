@@ -1,0 +1,25 @@
+Source: space-patrol
+Section: games
+Priority: optional
+Maintainer: Greg Gauthier <gmgauthier@protonmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ meson (>= 0.56),
+ ninja-build,
+ pkg-config,
+ g++,
+ libgtkmm-3.0-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/gmgauthier/space-patrol
+Vcs-Git: https://github.com/gmgauthier/space-patrol.git
+Vcs-Browser: https://github.com/gmgauthier/space-patrol
+Rules-Requires-Root: no
+
+Package: space-patrol
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends}
+Description: Cockpit-and-chart space combat for The Lunduke Computer Operating System
+ Space Patrol is a gtkmm-3 guest. Defend a home star system from the
+ battle window and the system chart. This 0.1 release is the M0 window.

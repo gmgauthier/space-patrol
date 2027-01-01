@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Space Patrol
+Comment=Cockpit-and-chart space combat for The Lunduke Computer Operating System
+Exec=space-patrol
+Icon=space-patrol
+Terminal=false
+Hidden=false
+Categories=GTK;Game;
+StartupWMClass=space-patrol
+StartupNotify=true

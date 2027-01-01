@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: Unlicense */
+
+#pragma once
+
+#include "battle.hpp"
+
+#include <gtkmm.h>
+
+namespace space_patrol {
+
+class Playfield : public Gtk::DrawingArea {
+ public:
+  Playfield();
+
+  void reset();
+  void tick(double dt);
+  void toggle_pause();
+  void new_run();
+
+  const Battle& battle() const
+  {
+    return battle_;
+  }
+
+  sigc::signal<void()>& signal_changed()
+  {
+    return changed_;
+  }
+
+ protected:
+  bool on_draw(const Cairo::RefPtr<Cairo::Context>& cr) override;
+  bool on_key_press_event(GdkEventKey* event) override;
+  bool on_key_release_event(GdkEventKey* event) override;
+  bool on_button_press_event(GdkEventButton* event) override;
+
+ private:
+  void apply_held_keys();
+  void paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
+  void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
+  void paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
+  void notify();
+
+  Battle battle_;
+  bool left_ = false;
+  bool right_ = false;
+  bool up_ = false;
+  bool down_ = false;
+  sigc::signal<void()> changed_;
+};
+
+}  // namespace space_patrol

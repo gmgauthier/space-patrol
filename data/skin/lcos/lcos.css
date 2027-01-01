@@ -1,0 +1,7 @@
+/* Space Patrol lcos skin — GTK3 CSS.
+ * The cockpit and chart are drawn. Decorations stay with Clearlooks / Phenix.
+ */
+
+window.space-patrol-window {
+  background-color: #d8d8d4;
+}

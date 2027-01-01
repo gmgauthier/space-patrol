@@ -10,15 +10,14 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-Design only. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md). No window yet.
+**0.1.0.** The M0 cockpit window, moving starfield, empty chart, and menus. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Locked play, lose conditions, architecture, and milestones |
+| [INSTALL.md](INSTALL.md) | `.deb`, tarball, AppImage, and a git build |
 
 ## Build
-
-Source starts at M0. The intended commands, once the scaffold exists:
 
 ```
 sudo apt install build-essential meson ninja-build pkg-config g++ libgtkmm-3.0-dev clang-format cppcheck

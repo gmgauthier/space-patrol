@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-Design only. Branch `feature/design`. No scaffold, window, or tests yet.
+**0.1.0.** M0 window: cockpit, moving starfield, empty chart, Game and Help. Fire does not change a run yet. Completing this plan is the **1.0** release.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -35,7 +35,7 @@ The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cock
 | Init | No systemd |
 | Network | None |
 | License | The Unlicense |
-| Versioning | Semantic (`MAJOR.MINOR.PATCH`). When source exists, `meson.build` is the source of truth. The Debian changelog and git tag `vX.Y.Z` match it |
+| Versioning | Semantic (`MAJOR.MINOR.PATCH`). `meson.build` is the source of truth. The Debian changelog and git tag `vX.Y.Z` match it. `0.1.0` is M0. Later milestones ship as the next `0.x`. Completing this plan is `1.0.0` |
 
 ## 2. Place in the suite
 
@@ -55,7 +55,7 @@ Sideboard learns a guest from the GitHub topic `lcos-guest`, `sideboard.ini` (`d
 - Borrow the LCOS palette for chrome. The cockpit and chart are original drawings
 - Do not use Bryan’s seal
 - Do not copy Atari names, sprites, planet art, or sounds
-- Ship `.deb`, source tarball, and AppImage at the package milestone
+- Ship `.deb`, source tarball, and AppImage from `0.1.0` onward
 - Tests headless and offline. Lint covers `src/` only
 
 ## 4. Names in the game
@@ -266,7 +266,7 @@ Single-instance lock: `$XDG_RUNTIME_DIR/space-patrol.lock`.
 
 ### M0 — Window
 
-Scaffold. Meson, `scripts/lint.sh`, the desktop file, the cockpit chrome, the empty battle window with a moving starfield, Space to the empty chart, Game and Help, About, and Rules. Arrows yaw, speed, and climb the starfield. The loop draws. Fire does nothing to a run yet.
+Shipped as `0.1.0`. Meson, `scripts/lint.sh`, the desktop file, the cockpit chrome, the battle window with a moving starfield, Space to the empty chart, Game and Help, About, and Rules. Over Vale, arrows yaw and change speed. Climb is in the starfield and covered by the headless test. The loop draws. Fire does nothing to a run yet. Packaging files, `INSTALL.md`, the `.deb`, the tarball, and the AppImage ship with this release.
 
 ### M1 — Chart and warp
 
@@ -284,9 +284,9 @@ Groups move on the chart. Cities fall when a saucer group is left alone. Station
 
 Command ship ends every group. Saucers join after the destroyer gate. Speed and group count ramp to the cap. Score and rank. High score in the ini.
 
-### M5 — Package
+### M5 — 1.0
 
-`debian/`, `scripts/release.sh`, `INSTALL.md`, `.deb`, tarball, and AppImage. README already carries **Vended by Grok Build**.
+The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery waits for that release.
 
 ## 10. Parked
 
