@@ -603,7 +603,7 @@ void Battle::advance_phase()
   }
   if (saucers_alive() > 0)
     return;
-  if (wants_command_ && !command_.alive && command_.hull == 0)
+  if (wants_command_ && !command_seen_)
     spawn_command();
 }
 

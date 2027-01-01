@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.0.0.** The completed plan: cockpit, chart, warp, fights, campaign pressure, the ramp, score, and rank. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.0.1.** The completed plan, plus a patch that keeps a destroyed command ship gone so the group can clear. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

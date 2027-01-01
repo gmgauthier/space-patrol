@@ -20,6 +20,23 @@ void kill_on_axis(space_patrol::Battle& battle)
     battle.tick(0.05);
 }
 
+void kill_command(space_patrol::Battle& battle)
+{
+  for (int n = 0; n < 400 && battle.command_alive(); ++n) {
+    const double x = battle.command().x;
+    if (x > 0.08)
+      battle.set_yaw_input(1);
+    else if (x < -0.08)
+      battle.set_yaw_input(-1);
+    else
+      battle.set_yaw_input(0);
+    if (!battle.overheated() && battle.heat() < 0.70)
+      battle.note_fire();
+    battle.tick(0.05);
+  }
+  battle.set_yaw_input(0);
+}
+
 void clear_here(space_patrol::World& world)
 {
   world.note_raiders(0);
@@ -44,6 +61,16 @@ int main()
   CHECK(!battle.fight_cleared());
   CHECK(battle.ion_cannon());
   CHECK(battle.message() == "COMMAND SHIP");
+  kill_command(battle);
+  CHECK(!battle.command_alive());
+  CHECK(battle.take_command_kills() == 1);
+  for (int i = 0; i < 12; ++i)
+    battle.tick(0.05);
+  CHECK(!battle.command_alive());
+  CHECK(battle.command().hull <= 0);
+  CHECK(battle.fight_cleared());
+  CHECK(battle.message() == "GROUP CLEAR");
+  CHECK(battle.take_command_kills() == 0);
 
   battle.reset(4);
   battle.begin_fight(0, 1, true);
