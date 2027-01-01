@@ -6,14 +6,6 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
 ## Open
 
-### A warp to a transit group is dropped if the group arrives during the warp
-
-- Severity: incorrect
-- Confidence: high
-- Where: `src/world.cpp` `World::arrive_at`, `World::warp_group`
-- Trigger: Circle a group in transit and warp. Let that group reach its target during the 1.10 s warp.
-- Outcome: `arrive_at` accepts the group only while `warp_group` is true, which requires `alive && !attacking`. If the group is already attacking, arrival clears `location_group_` and does not move the cutter. The warp cost is already spent. A forced case left the cutter at Vale with energy 94.
-
 ### Hull has no readout
 
 - Severity: incorrect
@@ -55,6 +47,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### A warp to a transit group is dropped if the group arrives during the warp
+
+- Severity: incorrect
+- Confidence: high
+- Where: `src/world.cpp` `World::arrive_at`, `World::warp_group`
+- Trigger: Circle a group in transit and warp. Let that group reach its target during the 1.10 s warp.
+- Outcome: `arrive_at` accepts the group only while `warp_group` is true, which requires `alive && !attacking`. If the group is already attacking, arrival clears `location_group_` and does not move the cutter. The warp cost is already spent. A forced case left the cutter at Vale with energy 94.
+- Fixed in 1.0.4: `arrive_at` intercepts a live group even after it starts attacking. `m3-campaign` warps to the inbound Dune group placed close enough to arrive during the warp and checks that the cutter meets that group.
 
 ### A group that arrives while the cutter is already there does not start a fight
 

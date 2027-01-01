@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.0.3.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, and start the fight when a group arrives at the cutter's current world. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.0.4.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, start the fight when a group arrives at the cutter's current world, and keep a warp to a transit group even if that group arrives during the warp. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

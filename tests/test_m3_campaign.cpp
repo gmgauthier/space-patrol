@@ -129,5 +129,21 @@ int main()
   world.tick(space_patrol::World::kCityPeriod);
   CHECK(world.body(pella).cities == pella_cities - 1);
 
+  world.reset();
+  const space_patrol::Vec2 dune_now = world.body_pos(2);
+  world.place_group(1, space_patrol::Vec2{dune_now.x + 0.20, dune_now.y});
+  const space_patrol::Vec2 inbound = world.group_pos(1);
+  world.set_cursor(inbound.x, inbound.y);
+  CHECK(world.circled_group() == 1);
+  CHECK(world.request_warp());
+  CHECK(world.energy() == space_patrol::World::kMaxEnergy - space_patrol::World::kWarpCost);
+  finish_warp(world);
+  CHECK(world.consume_arrival());
+  CHECK(world.groups()[1].attacking);
+  CHECK(world.location_group() == 1);
+  CHECK(world.location() == 2);
+  CHECK(world.group_here() != nullptr);
+  CHECK(world.energy() == space_patrol::World::kMaxEnergy - space_patrol::World::kWarpCost);
+
   return suite_test::done("m3-campaign");
 }

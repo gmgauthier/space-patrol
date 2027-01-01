@@ -703,7 +703,8 @@ void World::check_lose()
 void World::arrive_at(int body, int group)
 {
   location_group_ = -1;
-  if (group >= 0 && warp_group(group)) {
+  if (group >= 0 && group < static_cast<int>(groups_.size()) &&
+      groups_[static_cast<std::size_t>(group)].alive) {
     location_group_ = group;
     location_ = groups_[static_cast<std::size_t>(group)].target;
     cursor_ = group_pos(group);

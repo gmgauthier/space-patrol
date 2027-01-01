@@ -7,7 +7,7 @@
 | **AppImage** | Distros that do not install `.deb` files. gtkmm only. |
 | **Git build** | Developers. See below. |
 
-Version comes from `meson.build` (currently `1.0.3`). Completing the development plan is `1.0.0`.
+Version comes from `meson.build` (currently `1.0.4`). Completing the development plan is `1.0.0`.
 
 ## Runtime needs
 
@@ -22,7 +22,7 @@ sudo apt install libgtkmm-3.0-1t64
 ## 1. Debian package
 
 ```
-sudo apt install ./dist/space-patrol_1.0.3-1_amd64.deb
+sudo apt install ./dist/space-patrol_1.0.4-1_amd64.deb
 ```
 
 From this tree:
@@ -35,8 +35,8 @@ From this tree:
 
 ```
 ./scripts/release.sh tarball
-tar -xf dist/space-patrol-1.0.3.tar.xz
-cd space-patrol-1.0.3
+tar -xf dist/space-patrol-1.0.4.tar.xz
+cd space-patrol-1.0.4
 meson setup build
 meson compile -C build
 sudo meson install -C build
