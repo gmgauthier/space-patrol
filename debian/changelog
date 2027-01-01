@@ -1,6 +1,7 @@
 space-patrol (1.2.0-1) unstable; urgency=medium
 
   * Original engine, fire, destroy, alarm, and game-over sounds, with mute.
+  * AppImage packs the native GStreamer plugin scanner.
 
  -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 20:41:57 +0000
 

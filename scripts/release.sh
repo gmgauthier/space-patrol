@@ -73,7 +73,17 @@ do_appimage() {
       fi
     done
   fi
-  SCANNER=$(ls /usr/lib/*/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner 2>/dev/null | head -1)
+  # A glob can pick the i386 helper on a multiarch host, and linuxdeploy
+  # then mixes 32-bit libraries into the x86_64 AppDir.
+  SCANNER=""
+  for cand in \
+      "/usr/lib/$(gcc -dumpmachine 2>/dev/null)/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner" \
+      /usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner; do
+    if [ -x "$cand" ]; then
+      SCANNER=$cand
+      break
+    fi
+  done
   if [ -n "$SCANNER" ] && [ -x "$SCANNER" ]; then
     mkdir -p "${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0"
     cp -a "$SCANNER" "${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0/"
