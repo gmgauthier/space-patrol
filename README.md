@@ -10,7 +10,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**0.3.0.** The M2 opening Vale fight: raiders, pulse lasers, heat, and a cleared pack. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**0.4.0.** The M3 campaign: chart groups, city and station loss, energy, docking, and the four lose checks. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

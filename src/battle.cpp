@@ -20,17 +20,34 @@ void Battle::reset(std::uint32_t seed)
   fire_held_ = false;
   overheated_ = false;
   pack_cleared_ = false;
+  campaign_ = false;
+  engaged_ = false;
+  wants_command_ = false;
+  command_seen_ = false;
+  ion_ = false;
+  pending_saucers_ = 0;
+  engines_ok_ = true;
+  weapons_ok_ = true;
+  scanner_ok_ = true;
   yaw_input_ = 0;
   speed_input_ = 0;
   climb_input_ = 0;
   hits_ = 0;
   misses_ = 0;
+  cutter_hits_ = 0;
+  raider_kills_ = 0;
+  saucer_kills_ = 0;
+  command_kills_ = 0;
   speed_ = kCruise;
   climb_ = 0;
   heat_ = 0;
   shot_wait_ = 0;
+  enemy_wait_ = 0.8;
   place_ = "VALE";
   pulses_.clear();
+  bolts_.clear();
+  saucers_.clear();
+  command_ = CommandShip{};
   spawn_opening_pack();
   refresh_message();
 }
@@ -40,14 +57,15 @@ void Battle::tick(double dt)
   if (paused_ || dt <= 0.0)
     return;
 
+  const double engine = engines_ok_ ? 1.0 : 0.35;
   if (over_world_) {
-    speed_ = std::clamp(speed_ + speed_input_ * kSpeedStep * dt, kMinSpeed, kMaxSpeed);
+    speed_ = std::clamp(speed_ + speed_input_ * kSpeedStep * engine * dt, kMinSpeed, kMaxSpeed);
     climb_ = 0;
   } else {
-    climb_ = climb_input_ * kClimbRate;
+    climb_ = climb_input_ * kClimbRate * engine;
   }
 
-  const double yaw_rate = yaw_input_ * kYawRate;
+  const double yaw_rate = yaw_input_ * kYawRate * engine;
   const double climb_rate = over_world_ ? 0.0 : climb_;
   stars_.tick(dt, speed_, yaw_rate, climb_rate);
   tick_fight(dt, yaw_rate, climb_rate);
@@ -142,10 +160,25 @@ void Battle::note_fire()
   refresh_message();
 }
 
+void Battle::set_engines_ok(bool ok)
+{
+  engines_ok_ = ok;
+}
+
+void Battle::set_weapons_ok(bool ok)
+{
+  weapons_ok_ = ok;
+}
+
+void Battle::set_scanner_ok(bool ok)
+{
+  scanner_ok_ = ok;
+}
+
 void Battle::clear_raiders()
 {
   raiders_.clear();
-  pack_cleared_ = true;
+  pack_cleared_ = saucers_alive() == 0 && !command_.alive;
   refresh_message();
 }
 
@@ -163,6 +196,87 @@ void Battle::add_raider(double x, double y, double z)
   refresh_message();
 }
 
+void Battle::begin_fight(int raiders, int saucers, bool command)
+{
+  campaign_ = true;
+  engaged_ = raiders > 0 || saucers > 0 || command;
+  wants_command_ = command;
+  command_seen_ = false;
+  pending_saucers_ = std::max(0, saucers);
+  pulses_.clear();
+  bolts_.clear();
+  hits_ = 0;
+  misses_ = 0;
+  cutter_hits_ = 0;
+  raider_kills_ = 0;
+  saucer_kills_ = 0;
+  command_kills_ = 0;
+  enemy_wait_ = 0.7;
+  command_ = CommandShip{};
+  spawn_raiders(std::max(0, raiders));
+  saucers_.clear();
+  if (raiders <= 0 && pending_saucers_ > 0) {
+    spawn_saucers(pending_saucers_);
+    pending_saucers_ = 0;
+  }
+  if (raiders <= 0 && saucers <= 0 && command)
+    spawn_command();
+  pack_cleared_ = fight_cleared();
+  ion_ = raiders_alive() == 0 && (saucers_alive() > 0 || command_.alive);
+  refresh_message();
+}
+
+void Battle::clear_fight()
+{
+  campaign_ = true;
+  engaged_ = false;
+  wants_command_ = false;
+  command_seen_ = false;
+  pending_saucers_ = 0;
+  raiders_.clear();
+  saucers_.clear();
+  pulses_.clear();
+  bolts_.clear();
+  command_ = CommandShip{};
+  pack_cleared_ = false;
+  ion_ = false;
+  refresh_message();
+}
+
+int Battle::take_cutter_hits()
+{
+  const int hits = cutter_hits_;
+  cutter_hits_ = 0;
+  return hits;
+}
+
+int Battle::take_raider_kills()
+{
+  const int kills = raider_kills_;
+  raider_kills_ = 0;
+  return kills;
+}
+
+int Battle::take_saucer_kills()
+{
+  const int kills = saucer_kills_;
+  saucer_kills_ = 0;
+  return kills;
+}
+
+int Battle::take_command_kills()
+{
+  const int kills = command_kills_;
+  command_kills_ = 0;
+  return kills;
+}
+
+bool Battle::fight_cleared() const
+{
+  return campaign_ && engaged_ && pending_saucers_ == 0 && raiders_alive() == 0 &&
+         saucers_alive() == 0 && !command_.alive && (!wants_command_ || command_seen_);
+}
+
 int Battle::raiders_alive() const
 {
   int live = 0;
@@ -171,6 +285,21 @@ int Battle::raiders_alive() const
       ++live;
   }
   return live;
+}
+
+int Battle::saucers_alive() const
+{
+  int live = 0;
+  for (const Saucer& saucer : saucers_) {
+    if (saucer.alive)
+      ++live;
+  }
+  return live;
+}
+
+int Battle::saucers_left() const
+{
+  return saucers_alive() + pending_saucers_;
 }
 
 void Battle::refresh_message()
@@ -199,8 +328,24 @@ void Battle::refresh_message()
     message_ = "LASERS HOT";
     return;
   }
-  if (pack_cleared_) {
+  if (!weapons_ok_) {
+    message_ = "WEAPONS DAMAGED";
+    return;
+  }
+  if (campaign_ && fight_cleared()) {
+    message_ = "GROUP CLEAR";
+    return;
+  }
+  if (!campaign_ && pack_cleared_) {
     message_ = "RAIDERS CLEAR";
+    return;
+  }
+  if (command_.alive) {
+    message_ = "COMMAND SHIP";
+    return;
+  }
+  if (saucers_alive() > 0 && raiders_alive() == 0) {
+    message_ = "SAUCERS";
     return;
   }
   if (over_world_)
@@ -211,9 +356,14 @@ void Battle::refresh_message()
 
 void Battle::spawn_opening_pack()
 {
+  spawn_raiders(kOpeningRaiders);
+}
+
+void Battle::spawn_raiders(int count)
+{
   raiders_.clear();
   pack_cleared_ = false;
-  for (int i = 0; i < kOpeningRaiders; ++i) {
+  for (int i = 0; i < count; ++i) {
     Raider raider;
     raider.x = (next_unit() * 2.0 - 1.0) * 1.6;
     raider.y = (next_unit() * 2.0 - 1.0) * 0.9;
@@ -225,9 +375,37 @@ void Battle::spawn_opening_pack()
   }
 }
 
+void Battle::spawn_saucers(int count)
+{
+  saucers_.clear();
+  for (int i = 0; i < count; ++i) {
+    Saucer saucer;
+    saucer.x = (next_unit() * 2.0 - 1.0) * 1.4;
+    saucer.y = (next_unit() * 2.0 - 1.0) * 0.7;
+    saucer.z = 3.6 + next_unit() * 2.8;
+    saucer.vx = (next_unit() * 2.0 - 1.0) * 0.22;
+    saucer.vy = (next_unit() * 2.0 - 1.0) * 0.14;
+    saucer.alive = true;
+    saucer.shields_up = true;
+    saucer.fire_wait = 1.2 + next_unit();
+    saucers_.push_back(saucer);
+  }
+}
+
+void Battle::spawn_command()
+{
+  command_.x = (next_unit() * 2.0 - 1.0) * 0.6;
+  command_.y = (next_unit() * 2.0 - 1.0) * 0.35;
+  command_.z = 5.4;
+  command_.vx = 0.12;
+  command_.alive = true;
+  command_.hull = kCommandHull;
+  command_seen_ = true;
+}
+
 void Battle::try_fire()
 {
-  if (paused_ || view_ != View::Cockpit || bomb_sight_ || shot_wait_ > 0.0)
+  if (paused_ || view_ != View::Cockpit || bomb_sight_ || shot_wait_ > 0.0 || !weapons_ok_)
     return;
 
   Pulse pulse;
@@ -236,6 +414,7 @@ void Battle::try_fire()
   pulse.z = Starfield::kNear + 0.08;
   pulse.live = true;
   pulse.misfire = overheated_;
+  pulse.ion = ion_;
   pulses_.push_back(pulse);
 
   heat_ = std::min(1.15, heat_ + kHeatShot);
@@ -254,20 +433,7 @@ void Battle::tick_fight(double dt, double yaw_rate, double climb_rate)
   if (fire_held_)
     try_fire();
 
-  for (Raider& raider : raiders_) {
-    if (!raider.alive)
-      continue;
-    carry(raider.x, raider.y, raider.z, dt, yaw_rate, climb_rate);
-    raider.x += raider.vx * dt;
-    raider.y += raider.vy * dt;
-    raider.z -= 0.55 * dt;
-    if (raider.x > 2.4 || raider.x < -2.4)
-      raider.vx = -raider.vx;
-    if (raider.y > 1.3 || raider.y < -1.3)
-      raider.vy = -raider.vy;
-    if (raider.z < Starfield::kNear + 0.12)
-      raider.z = Starfield::kFar - 0.4;
-  }
+  tick_enemies(dt, yaw_rate, climb_rate);
 
   for (Pulse& pulse : pulses_) {
     if (!pulse.live)
@@ -286,31 +452,204 @@ void Battle::tick_fight(double dt, double yaw_rate, double climb_rate)
     }
     if (pulse.misfire)
       continue;
-    for (Raider& raider : raiders_) {
-      if (!raider.alive)
-        continue;
-      const double dx = pulse.x - raider.x;
-      const double dy = pulse.y - raider.y;
-      const double dz = pulse.z - raider.z;
-      if (dx * dx + dy * dy + dz * dz <= kHitRadius * kHitRadius) {
-        raider.alive = false;
-        pulse.live = false;
-        ++hits_;
-        break;
-      }
-    }
+    hit_pulse(pulse);
   }
 
   pulses_.erase(std::remove_if(pulses_.begin(), pulses_.end(),
                                [](const Pulse& pulse) { return !pulse.live; }),
                 pulses_.end());
 
-  if (!pack_cleared_ && raiders_alive() == 0 && !raiders_.empty())
-    pack_cleared_ = true;
-  if (raiders_.empty())
-    pack_cleared_ = true;
+  tick_bolts(dt, yaw_rate, climb_rate);
+  advance_phase();
+
+  if (!campaign_) {
+    if (!pack_cleared_ && raiders_alive() == 0 && !raiders_.empty())
+      pack_cleared_ = true;
+    if (raiders_.empty())
+      pack_cleared_ = true;
+  } else {
+    pack_cleared_ = fight_cleared();
+    ion_ = raiders_alive() == 0 && (saucers_alive() > 0 || command_.alive);
+  }
 
   refresh_message();
+}
+
+void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
+{
+  for (Raider& raider : raiders_) {
+    if (!raider.alive)
+      continue;
+    carry(raider.x, raider.y, raider.z, dt, yaw_rate, climb_rate);
+    raider.x += raider.vx * dt;
+    raider.y += raider.vy * dt;
+    raider.z -= 0.55 * dt;
+    if (raider.x > 2.4 || raider.x < -2.4)
+      raider.vx = -raider.vx;
+    if (raider.y > 1.3 || raider.y < -1.3)
+      raider.vy = -raider.vy;
+    if (raider.z < Starfield::kNear + 0.12)
+      raider.z = Starfield::kFar - 0.4;
+  }
+
+  for (Saucer& saucer : saucers_) {
+    if (!saucer.alive)
+      continue;
+    carry(saucer.x, saucer.y, saucer.z, dt, yaw_rate, climb_rate);
+    saucer.x += saucer.vx * dt;
+    saucer.y += saucer.vy * dt;
+    saucer.z -= 0.28 * dt;
+    if (saucer.x > 2.2 || saucer.x < -2.2)
+      saucer.vx = -saucer.vx;
+    if (saucer.y > 1.1 || saucer.y < -1.1)
+      saucer.vy = -saucer.vy;
+    if (saucer.z < Starfield::kNear + 0.18)
+      saucer.z = Starfield::kFar - 0.5;
+    saucer.fire_wait -= dt;
+    if (saucer.fire_wait <= 0.0) {
+      saucer.shields_up = false;
+      saucer.fire_wait = 1.6;
+      if (campaign_) {
+        Bolt bolt;
+        bolt.x = saucer.x;
+        bolt.y = saucer.y;
+        bolt.z = saucer.z;
+        bolt.live = true;
+        bolts_.push_back(bolt);
+      }
+    } else if (saucer.fire_wait < 1.15) {
+      saucer.shields_up = true;
+    }
+  }
+
+  if (command_.alive) {
+    carry(command_.x, command_.y, command_.z, dt, yaw_rate, climb_rate);
+    command_.x += command_.vx * dt;
+    command_.z -= 0.16 * dt;
+    if (command_.x > 1.6 || command_.x < -1.6)
+      command_.vx = -command_.vx;
+    if (command_.z < Starfield::kNear + 0.4)
+      command_.z = Starfield::kFar - 0.6;
+  }
+
+  if (!campaign_)
+    return;
+
+  enemy_wait_ -= dt;
+  if (enemy_wait_ > 0.0)
+    return;
+  enemy_wait_ = 1.15;
+  for (const Raider& raider : raiders_) {
+    if (!raider.alive)
+      continue;
+    if (next_unit() > 0.45)
+      continue;
+    Bolt bolt;
+    bolt.x = raider.x;
+    bolt.y = raider.y;
+    bolt.z = raider.z;
+    bolt.live = true;
+    bolts_.push_back(bolt);
+    break;
+  }
+  if (command_.alive) {
+    Bolt bolt;
+    bolt.x = command_.x;
+    bolt.y = command_.y;
+    bolt.z = command_.z;
+    bolt.live = true;
+    bolts_.push_back(bolt);
+  }
+}
+
+void Battle::tick_bolts(double dt, double yaw_rate, double climb_rate)
+{
+  for (Bolt& bolt : bolts_) {
+    if (!bolt.live)
+      continue;
+    carry(bolt.x, bolt.y, bolt.z, dt, yaw_rate, climb_rate);
+    bolt.z -= 2.4 * dt;
+    bolt.x *= 1.0 - 0.35 * dt;
+    bolt.y *= 1.0 - 0.35 * dt;
+    if (bolt.z < Starfield::kNear + 0.10) {
+      bolt.live = false;
+      if (std::hypot(bolt.x, bolt.y) < 0.55)
+        ++cutter_hits_;
+    }
+  }
+  bolts_.erase(
+      std::remove_if(bolts_.begin(), bolts_.end(), [](const Bolt& bolt) { return !bolt.live; }),
+      bolts_.end());
+}
+
+void Battle::advance_phase()
+{
+  if (!campaign_ || !engaged_)
+    return;
+  if (raiders_alive() > 0)
+    return;
+  if (pending_saucers_ > 0) {
+    spawn_saucers(pending_saucers_);
+    pending_saucers_ = 0;
+    return;
+  }
+  if (saucers_alive() > 0)
+    return;
+  if (wants_command_ && !command_.alive && command_.hull == 0)
+    spawn_command();
+}
+
+bool Battle::hit_pulse(Pulse& pulse)
+{
+  const double radius = pulse.ion ? kHitRadius + 0.08 : kHitRadius;
+  for (Raider& raider : raiders_) {
+    if (!raider.alive)
+      continue;
+    const double dx = pulse.x - raider.x;
+    const double dy = pulse.y - raider.y;
+    const double dz = pulse.z - raider.z;
+    if (dx * dx + dy * dy + dz * dz <= radius * radius) {
+      raider.alive = false;
+      pulse.live = false;
+      ++hits_;
+      ++raider_kills_;
+      return true;
+    }
+  }
+  for (Saucer& saucer : saucers_) {
+    if (!saucer.alive)
+      continue;
+    const double dx = pulse.x - saucer.x;
+    const double dy = pulse.y - saucer.y;
+    const double dz = pulse.z - saucer.z;
+    if (dx * dx + dy * dy + dz * dz <= (radius + 0.06) * (radius + 0.06)) {
+      if (campaign_ && saucer.shields_up && !pulse.ion)
+        continue;
+      if (campaign_ && saucer.shields_up && pulse.ion)
+        continue;
+      saucer.alive = false;
+      pulse.live = false;
+      ++hits_;
+      ++saucer_kills_;
+      return true;
+    }
+  }
+  if (command_.alive) {
+    const double dx = pulse.x - command_.x;
+    const double dy = pulse.y - command_.y;
+    const double dz = pulse.z - command_.z;
+    if (dx * dx + dy * dy + dz * dz <= (radius + 0.18) * (radius + 0.18)) {
+      pulse.live = false;
+      ++hits_;
+      --command_.hull;
+      if (command_.hull <= 0) {
+        command_.alive = false;
+        ++command_kills_;
+      }
+      return true;
+    }
+  }
+  return false;
 }
 
 void Battle::carry(double& x, double& y, double& z, double dt, double yaw_rate,

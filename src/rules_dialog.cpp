@@ -14,13 +14,16 @@ const char* kRules =
     "cursor. Left Ctrl warps to that destination. With no destination circled, Left Ctrl does "
     "nothing. After a warp to a station, Up and Down climb and dive. P pauses. S toggles "
     "shields. T switches the scanner. W switches the bomb sight.\n\n"
-    "The opening fight is over Vale. Raiders weave in the battle window. Hold Left Ctrl to "
-    "fire the pulse lasers. A pulse that meets a raider destroys it. Holding fire too long "
-    "overheats the lasers and they misfire. Clear the raiders to end the opening pack. The "
-    "command ship, saucers, and chart groups come later.\n\n"
-    "The chart shows Helios, Nival, Dune, Vale, Pella, and three stations. Invader groups come "
-    "later. Each group ends with a command ship. Saucers join later groups. The run ends when "
-    "energy is empty, the cutter is destroyed, every city is gone, or every station is gone.";
+    "The opening fight is over Vale. Raiders weave in the battle window and shoot back. Hold "
+    "Left Ctrl to fire the pulse lasers. A pulse that meets a raider destroys it. Holding fire "
+    "too long overheats the lasers and they misfire. Shields drain energy. A hit with shields "
+    "down damages the hull.\n\n"
+    "The chart shows Helios, Nival, Dune, Vale, Pella, three stations, and invader groups. "
+    "Groups move toward a world or a station. Warp to a group in transit to fight it in open "
+    "space. A saucer group left alone over a world destroys cities. A group that reaches a "
+    "station can destroy that station. Warp to a live station to dock, refuel, and repair. The "
+    "command ship comes later. The run ends when energy is empty, the cutter is destroyed, "
+    "every city is gone, or every station is gone.";
 
 }  // namespace
 

@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**0.3.0.** M2 opening Vale fight: raiders, pulse lasers, heat, steering, speed, and the starfield tied to that motion. Clear the raiders. Completing this plan is the **1.0** release.
+**0.4.0.** M3 campaign pressure: chart groups, city and station loss, energy, shields, docking, and the four lose checks. Completing this plan is the **1.0** release.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -278,7 +278,7 @@ Shipped as `0.3.0`. The opening Vale fight: raiders, pulse lasers, heat, steerin
 
 ### M3 — Campaign pressure
 
-Groups move on the chart. Cities fall when a saucer group is left alone. Stations can be destroyed. Energy, shields, docking, and the four lose checks. Headless tests cover each lose condition, a dock repair, and a city hit while the cutter is elsewhere.
+Shipped as `0.4.0`. Groups move on the chart. Cities fall when a saucer group is left alone. Stations can be destroyed. Energy, shields, docking, and the four lose checks. Headless tests cover each lose condition, a dock repair, and a city hit while the cutter is elsewhere. The command ship, the destroyer gate, the ramp, score, and rank stay later.
 
 ### M4 — Ramp and closers
 

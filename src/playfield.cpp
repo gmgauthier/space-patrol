@@ -85,16 +85,23 @@ void Playfield::reset()
   battle_.reset(1);
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
+  start_fight();
   apply_held_keys();
   notify();
 }
 
 void Playfield::tick(double dt)
 {
+  if (world_.lost() != Lose::None) {
+    queue_draw();
+    return;
+  }
+  world_.set_shields(battle_.shields());
   world_.tick(dt);
   if (world_.consume_arrival())
     arrive();
   battle_.tick(dt);
+  sync_campaign();
   queue_draw();
 }
 
@@ -133,9 +140,34 @@ void Playfield::apply_held_keys()
   }
 }
 
+void Playfield::start_fight()
+{
+  const Group* group = world_.group_here();
+  if (group != nullptr)
+    battle_.begin_fight(group->raiders, group->saucers, false);
+  else
+    battle_.clear_fight();
+}
+
+void Playfield::sync_campaign()
+{
+  const int hits = battle_.take_cutter_hits();
+  for (int i = 0; i < hits; ++i)
+    world_.note_hit();
+  if (world_.group_here() != nullptr) {
+    world_.note_raiders(battle_.raiders_alive());
+    world_.note_saucers(battle_.saucers_left());
+    if (battle_.fight_cleared())
+      world_.note_command(false);
+  }
+  battle_.take_raider_kills();
+  battle_.take_saucer_kills();
+  battle_.take_command_kills();
+}
+
 void Playfield::fire()
 {
-  if (world_.warping() || battle_.paused())
+  if (world_.warping() || battle_.paused() || world_.lost() != Lose::None)
     return;
   if (battle_.view() == View::Chart) {
     if (!world_.request_warp()) {
@@ -157,6 +189,7 @@ void Playfield::arrive()
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
   battle_.set_view(View::Cockpit);
+  start_fight();
   apply_held_keys();
 }
 
@@ -168,10 +201,14 @@ void Playfield::notify()
 
 std::string Playfield::hud_message() const
 {
+  if (world_.lost() != Lose::None)
+    return world_.lose_message();
   if (battle_.paused())
     return "GAME PAUSED";
   if (world_.warping())
     return "WARP";
+  if (world_.docking())
+    return "DOCKING";
   if (battle_.view() == View::Chart)
     return world_.chart_message();
   return battle_.message();
@@ -243,6 +280,21 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       cr->stroke();
     }
 
+    for (const Bolt& bolt : battle_.bolts()) {
+      if (!bolt.live || bolt.z < Starfield::kNear)
+        continue;
+      Star mark;
+      mark.x = bolt.x;
+      mark.y = bolt.y;
+      mark.z = bolt.z;
+      const ScreenStar shot = battle_.starfield().project(mark, width, height);
+      cr->set_source_rgb(0.98, 0.38, 0.28);
+      cr->set_line_width(2.0);
+      cr->move_to(shot.x, shot.y + 6.0);
+      cr->line_to(shot.x, shot.y - 6.0);
+      cr->stroke();
+    }
+
     for (const Raider& raider : battle_.raiders()) {
       if (!raider.alive || raider.z < Starfield::kNear)
         continue;
@@ -269,6 +321,36 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       cr->line_to(shot.x - size * 0.72, shot.y);
       cr->close_path();
       cr->stroke();
+    }
+
+    for (const Saucer& saucer : battle_.saucers()) {
+      if (!saucer.alive || saucer.z < Starfield::kNear)
+        continue;
+      Star mark;
+      mark.x = saucer.x;
+      mark.y = saucer.y;
+      mark.z = saucer.z;
+      const ScreenStar shot = battle_.starfield().project(mark, width, height);
+      const double size = std::clamp(22.0 / saucer.z, 5.0, 16.0);
+      cr->set_source_rgb(saucer.shields_up ? 0.42 : 0.78, 0.72, saucer.shields_up ? 0.88 : 0.32);
+      cr->save();
+      cr->translate(shot.x, shot.y);
+      cr->scale(1.0, 0.42);
+      cr->arc(0, 0, size, 0, 2.0 * M_PI);
+      cr->restore();
+      cr->fill();
+    }
+
+    if (battle_.command_alive() && battle_.command().z >= Starfield::kNear) {
+      Star mark;
+      mark.x = battle_.command().x;
+      mark.y = battle_.command().y;
+      mark.z = battle_.command().z;
+      const ScreenStar shot = battle_.starfield().project(mark, width, height);
+      const double size = std::clamp(34.0 / battle_.command().z, 8.0, 22.0);
+      cr->set_source_rgb(0.72, 0.38, 0.82);
+      cr->rectangle(shot.x - size, shot.y - size * 0.45, size * 2.0, size * 0.90);
+      cr->fill();
     }
   }
 
@@ -349,6 +431,28 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     cr->show_text(body.name);
   }
 
+  if (world_.radio()) {
+    for (int i = 0; i < static_cast<int>(world_.groups().size()); ++i) {
+      const Group* group = world_.group_at(i);
+      if (group == nullptr)
+        continue;
+      double gx = 0;
+      double gy = 0;
+      chart_xy(map, world_.group_pos(i), gx, gy);
+      if (group->attacking) {
+        gx += 11.0;
+        gy -= 11.0;
+      }
+      cr->set_source_rgb(0.92, 0.32, 0.28);
+      for (int n = 0; n < 4; ++n) {
+        const double ox = (n % 2 == 0) ? -3.0 : 3.0;
+        const double oy = (n < 2) ? -3.0 : 3.0;
+        cr->arc(gx + ox, gy + oy, 1.8, 0, 2.0 * M_PI);
+        cr->fill();
+      }
+    }
+  }
+
   double cutter_x = 0;
   double cutter_y = 0;
   double cursor_x = 0;
@@ -380,6 +484,14 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     double tx = 0;
     double ty = 0;
     chart_xy(map, world_.body_pos(world_.circled()), tx, ty);
+    cr->set_source_rgb(0.95, 0.82, 0.35);
+    cr->set_line_width(1.6);
+    cr->arc(tx, ty, 12.0, 0, 2.0 * M_PI);
+    cr->stroke();
+  } else if (world_.circled_group() >= 0) {
+    double tx = 0;
+    double ty = 0;
+    chart_xy(map, world_.group_pos(world_.circled_group()), tx, ty);
     cr->set_source_rgb(0.95, 0.82, 0.35);
     cr->set_line_width(1.6);
     cr->arc(tx, ty, 12.0, 0, 2.0 * M_PI);
@@ -429,7 +541,7 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
-  const char* weapon = battle_.bomb_sight() ? "BOMB" : "PULSE";
+  const char* weapon = battle_.bomb_sight() ? "BOMB" : (battle_.ion_cannon() ? "ION" : "PULSE");
   cr->move_to(176, height - 13);
   cr->show_text(weapon);
   Cairo::TextExtents weapon_ext;
@@ -482,7 +594,7 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       apply_held_keys();
       return true;
     case GDK_KEY_space:
-      if (!world_.warping()) {
+      if (!world_.warping() && world_.lost() == Lose::None) {
         battle_.toggle_view();
         apply_held_keys();
         notify();
@@ -508,7 +620,8 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       notify();
       return true;
     case GDK_KEY_Control_L:
-      fire();
+      if (world_.lost() == Lose::None)
+        fire();
       return true;
     case GDK_KEY_F2:
       new_run();

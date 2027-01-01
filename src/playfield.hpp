@@ -42,6 +42,8 @@ class Playfield : public Gtk::DrawingArea {
   void apply_held_keys();
   void fire();
   void arrive();
+  void start_fight();
+  void sync_campaign();
   void paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);

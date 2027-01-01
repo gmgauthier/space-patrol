@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '0.3.0',
+  version: '0.4.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -69,6 +69,14 @@ m2_fight = executable(
   include_directories: inc,
 )
 test('m2-fight', m2_fight)
+
+m3_campaign = executable(
+  'space-patrol-m3-campaign',
+  'tests/test_m3_campaign.cpp',
+  'src/world.cpp',
+  include_directories: inc,
+)
+test('m3-campaign', m3_campaign)
 
 install_data(
   'data/space-patrol.desktop',

@@ -22,4 +22,4 @@ Depends:
  ${shlibs:Depends}
 Description: Cockpit-and-chart space combat for The Lunduke Computer Operating System
  Space Patrol is a gtkmm-3 guest. Defend a home star system from the
- battle window and the system chart. This 0.1 release is the M0 window.
+ battle window and the system chart.

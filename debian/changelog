@@ -1,3 +1,10 @@
+space-patrol (0.4.0-1) unstable; urgency=medium
+
+  * M3 campaign pressure: chart groups, city and station loss, energy,
+    shields, docking, and the four lose checks.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 18:29:26 +0000
+
 space-patrol (0.3.0-1) unstable; urgency=medium
 
   * M2 opening Vale fight: raiders, pulse lasers, heat, and a cleared pack.
