@@ -2,17 +2,9 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, and `dead-station`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, `dead-station`, and `joystick`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
-
-### A joystick is not read
-
-- Severity: missing
-- Confidence: high
-- Where: `src/main_window.cpp`, `src/playfield.cpp`, `src/main.cpp`
-- Trigger: Plug in a joystick and try to steer or fire with it.
-- Outcome: `DEVELOPMENT.md` says a joystick, when present, maps stick to steer and button to fire. The process reads keyboard only. Gamepad mapping beyond one stick and one button is parked. The one-stick, one-button mapping is not.
 
 ### Rules Close covers the last visible line
 
@@ -31,6 +23,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### A joystick is not read
+
+- Severity: missing
+- Confidence: high
+- Where: `src/main_window.cpp`, `src/playfield.cpp`, `src/main.cpp`
+- Trigger: Plug in a joystick and try to steer or fire with it.
+- Outcome: `DEVELOPMENT.md` says a joystick, when present, maps stick to steer and button to fire. The process reads keyboard only. Gamepad mapping beyond one stick and one button is parked. The one-stick, one-button mapping is not.
+- Fixed in 1.0.7: The process reads `/dev/input/js0` when it is present. Stick axis 0 yaws, axis 1 speeds or climbs, and button 0 fires. `joystick` checks the deadzone, the axis map, fire, and a live playfield yaw and shot.
 
 ### A destroyed station is still drawn as a live harbour
 

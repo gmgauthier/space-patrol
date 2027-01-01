@@ -1,3 +1,9 @@
+space-patrol (1.0.7-1) unstable; urgency=medium
+
+  * A joystick, when present, maps the stick to steer and button 0 to fire.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 19:17:45 +0000
+
 space-patrol (1.0.6-1) unstable; urgency=medium
 
   * A destroyed station stays gone on the chart, and the readout can show GONE.

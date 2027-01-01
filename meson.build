@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.6',
+  version: '1.0.7',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -36,6 +36,7 @@ executable(
   'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
+  'src/joystick.cpp',
   'src/settings.cpp',
   'src/about_dialog.cpp',
   'src/rules_dialog.cpp',
@@ -110,6 +111,7 @@ meet_group = executable(
   'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
+  'src/joystick.cpp',
   include_directories: inc,
   dependencies: [gtkmm],
 )
@@ -122,6 +124,7 @@ hull_hud = executable(
   'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
+  'src/joystick.cpp',
   include_directories: inc,
   dependencies: [gtkmm],
 )
@@ -134,10 +137,24 @@ dead_station = executable(
   'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
+  'src/joystick.cpp',
   include_directories: inc,
   dependencies: [gtkmm],
 )
 test('dead-station', dead_station)
+
+joystick = executable(
+  'space-patrol-joystick',
+  'tests/test_joystick.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/joystick.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('joystick', joystick)
 
 install_data(
   'data/space-patrol.desktop',

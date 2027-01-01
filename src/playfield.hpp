@@ -3,9 +3,11 @@
 #pragma once
 
 #include "battle.hpp"
+#include "joystick.hpp"
 #include "world.hpp"
 
 #include <gtkmm.h>
+#include <string>
 
 namespace space_patrol {
 
@@ -24,6 +26,9 @@ class Playfield : public Gtk::DrawingArea {
   }
   bool consume_high_score_changed();
   void paint_to(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
+  void set_joystick_device(const std::string& path);
+  void feed_joystick_axis(int number, int value);
+  void feed_joystick_button(int number, bool down);
 
   const Battle& battle() const
   {
@@ -64,10 +69,13 @@ class Playfield : public Gtk::DrawingArea {
 
   World world_;
   Battle battle_;
+  Joystick joystick_;
   bool left_ = false;
   bool right_ = false;
   bool up_ = false;
   bool down_ = false;
+  bool ctrl_held_ = false;
+  bool joy_fire_was_ = false;
   int high_score_ = 0;
   bool high_score_changed_ = false;
   sigc::signal<void()> changed_;

@@ -82,6 +82,8 @@ Playfield::Playfield()
 void Playfield::reset()
 {
   left_ = right_ = up_ = down_ = false;
+  ctrl_held_ = false;
+  joy_fire_was_ = joystick_.fire();
   world_.reset();
   battle_.reset(1);
   battle_.set_place_name(world_.place_name());
@@ -93,6 +95,17 @@ void Playfield::reset()
 
 void Playfield::tick(double dt)
 {
+  joystick_.poll();
+  apply_held_keys();
+  const bool joy_fire = joystick_.fire();
+  if (joy_fire && !joy_fire_was_ && world_.lost() == Lose::None)
+    fire();
+  if (!joy_fire && joy_fire_was_ && !ctrl_held_)
+    battle_.set_fire_held(false);
+  else if (joy_fire)
+    battle_.set_fire_held(true);
+  joy_fire_was_ = joy_fire;
+
   if (world_.lost() != Lose::None) {
     queue_draw();
     return;
@@ -124,10 +137,26 @@ void Playfield::new_run()
   grab_focus();
 }
 
+void Playfield::set_joystick_device(const std::string& path)
+{
+  joystick_.set_path(path);
+  joy_fire_was_ = false;
+}
+
+void Playfield::feed_joystick_axis(int number, int value)
+{
+  joystick_.apply_axis(number, value);
+}
+
+void Playfield::feed_joystick_button(int number, bool down)
+{
+  joystick_.apply_button(number, down);
+}
+
 void Playfield::apply_held_keys()
 {
-  const int yaw = (right_ ? 1 : 0) - (left_ ? 1 : 0);
-  const int vert = (up_ ? 1 : 0) - (down_ ? 1 : 0);
+  const int yaw = std::clamp((right_ ? 1 : 0) - (left_ ? 1 : 0) + joystick_.yaw(), -1, 1);
+  const int vert = std::clamp((up_ ? 1 : 0) - (down_ ? 1 : 0) + joystick_.vert(), -1, 1);
   if (battle_.view() == View::Chart && !world_.warping()) {
     world_.set_stick(yaw, vert);
     battle_.set_yaw_input(0);
@@ -702,6 +731,7 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       notify();
       return true;
     case GDK_KEY_Control_L:
+      ctrl_held_ = true;
       if (world_.lost() == Lose::None)
         fire();
       return true;
@@ -733,7 +763,9 @@ bool Playfield::on_key_release_event(GdkEventKey* event)
       apply_held_keys();
       return true;
     case GDK_KEY_Control_L:
-      battle_.set_fire_held(false);
+      ctrl_held_ = false;
+      if (!joystick_.fire())
+        battle_.set_fire_held(false);
       return true;
     default:
       return false;
