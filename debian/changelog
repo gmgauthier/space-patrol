@@ -1,3 +1,9 @@
+space-patrol (1.0.8-1) unstable; urgency=medium
+
+  * The Rules Close button sits below the last visible rules line.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 19:21:33 +0000
+
 space-patrol (1.0.7-1) unstable; urgency=medium
 
   * A joystick, when present, maps the stick to steer and button 0 to fire.

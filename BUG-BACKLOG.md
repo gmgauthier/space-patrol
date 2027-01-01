@@ -2,17 +2,9 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, `dead-station`, and `joystick`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, `dead-station`, `joystick`, and `rules-dialog`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
-
-### Rules Close covers the last visible line
-
-- Severity: display
-- Confidence: high
-- Where: `src/rules_dialog.cpp` `RulesDialog::RulesDialog`
-- Trigger: Help, Rules. Leave the dialog at its 460×360 default size.
-- Outcome: The Close button sits on top of the last visible rules line. The text does scroll, so the rest of the rules can be reached. The covered line is hard to read.
 
 ### Vale and Pella labels overlap on the chart
 
@@ -23,6 +15,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### Rules Close covers the last visible line
+
+- Severity: display
+- Confidence: high
+- Where: `src/rules_dialog.cpp` `RulesDialog::RulesDialog`
+- Trigger: Help, Rules. Leave the dialog at its 460×360 default size.
+- Outcome: The Close button sits on top of the last visible rules line. The text does scroll, so the rest of the rules can be reached. The covered line is hard to read.
+- Fixed in 1.0.8: Close sits in the content area below the scrolled rules. `rules-dialog` checks that the button does not overlap the scroll.
 
 ### A joystick is not read
 

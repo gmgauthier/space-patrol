@@ -39,7 +39,6 @@ RulesDialog::RulesDialog(Gtk::Window& parent)
     : Gtk::Dialog("Rules", parent, true)
 {
   set_default_size(460, 360);
-  add_button("_Close", Gtk::RESPONSE_CLOSE);
   set_default_response(Gtk::RESPONSE_CLOSE);
 
   auto* label = Gtk::manage(new Gtk::Label(kRules));
@@ -53,9 +52,24 @@ RulesDialog::RulesDialog(Gtk::Window& parent)
 
   auto* scroll = Gtk::manage(new Gtk::ScrolledWindow());
   scroll->set_policy(Gtk::POLICY_NEVER, Gtk::POLICY_AUTOMATIC);
+  scroll->set_hexpand(true);
+  scroll->set_vexpand(true);
   scroll->add(*label);
 
-  get_content_area()->pack_start(*scroll, Gtk::PACK_EXPAND_WIDGET);
+  auto* close = Gtk::manage(new Gtk::Button("_Close", true));
+  close->set_can_default(true);
+  close->signal_clicked().connect([this]() { response(Gtk::RESPONSE_CLOSE); });
+
+  auto* buttons = Gtk::manage(new Gtk::ButtonBox(Gtk::ORIENTATION_HORIZONTAL));
+  buttons->set_layout(Gtk::BUTTONBOX_END);
+  buttons->pack_start(*close, Gtk::PACK_SHRINK);
+
+  auto* box = get_content_area();
+  box->set_border_width(8);
+  box->set_spacing(8);
+  box->pack_start(*scroll, Gtk::PACK_EXPAND_WIDGET);
+  box->pack_start(*buttons, Gtk::PACK_SHRINK);
+  set_default(*close);
   show_all_children();
 }
 

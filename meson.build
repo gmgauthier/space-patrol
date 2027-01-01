@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.7',
+  version: '1.0.8',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -155,6 +155,15 @@ joystick = executable(
   dependencies: [gtkmm],
 )
 test('joystick', joystick)
+
+rules_dialog = executable(
+  'space-patrol-rules-dialog',
+  'tests/test_rules_dialog.cpp',
+  'src/rules_dialog.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('rules-dialog', rules_dialog)
 
 install_data(
   'data/space-patrol.desktop',
