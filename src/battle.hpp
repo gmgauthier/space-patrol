@@ -144,6 +144,10 @@ class Battle {
   {
     return campaign_;
   }
+  bool engaged() const
+  {
+    return engaged_;
+  }
   bool ion_cannon() const
   {
     return ion_;

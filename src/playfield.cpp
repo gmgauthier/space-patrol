@@ -101,6 +101,8 @@ void Playfield::tick(double dt)
   world_.tick(dt);
   if (world_.consume_arrival())
     arrive();
+  else if (!world_.warping())
+    meet_here();
   battle_.set_engines_ok(world_.engines_ok());
   battle_.set_weapons_ok(world_.weapons_ok());
   battle_.set_scanner_ok(world_.scanner_ok());
@@ -151,6 +153,15 @@ void Playfield::start_fight()
     battle_.begin_fight(group->raiders, group->saucers, true);
   else
     battle_.clear_fight();
+}
+
+void Playfield::meet_here()
+{
+  if (world_.group_here() == nullptr)
+    return;
+  if (battle_.engaged() && !battle_.fight_cleared())
+    return;
+  start_fight();
 }
 
 void Playfield::sync_campaign()

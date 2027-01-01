@@ -28,6 +28,10 @@ class Playfield : public Gtk::DrawingArea {
   {
     return battle_;
   }
+  World& world()
+  {
+    return world_;
+  }
   const World& world() const
   {
     return world_;
@@ -49,6 +53,7 @@ class Playfield : public Gtk::DrawingArea {
   void fire();
   void arrive();
   void start_fight();
+  void meet_here();
   void sync_campaign();
   void paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);

@@ -2,17 +2,9 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, and `m5-finish`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, and `meet-group`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
-
-### A group that arrives while the cutter is already there does not start a fight
-
-- Severity: incorrect
-- Confidence: high
-- Where: `src/playfield.cpp` `Playfield::start_fight`, `Playfield::tick`, `Playfield::arrive`
-- Trigger: Warp to Dune, or stay over Vale, before the inbound group reaches that body. Wait until `World` marks the group attacking.
-- Outcome: `start_fight` runs only from `reset` and `arrive`. `tick` never starts a fight when `group_here()` becomes non-null. After a forced arrival at Dune, `World` reported 3 raiders at Dune and `Battle` still had 0 raiders. `DEVELOPMENT.md` says to clear the current groups or meet them over a world.
 
 ### A warp to a transit group is dropped if the group arrives during the warp
 
@@ -63,6 +55,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### A group that arrives while the cutter is already there does not start a fight
+
+- Severity: incorrect
+- Confidence: high
+- Where: `src/playfield.cpp` `Playfield::start_fight`, `Playfield::tick`, `Playfield::arrive`
+- Trigger: Warp to Dune, or stay over Vale, before the inbound group reaches that body. Wait until `World` marks the group attacking.
+- Outcome: `start_fight` runs only from `reset` and `arrive`. `tick` never starts a fight when `group_here()` becomes non-null. After a forced arrival at Dune, `World` reported 3 raiders at Dune and `Battle` still had 0 raiders. `DEVELOPMENT.md` says to clear the current groups or meet them over a world.
+- Fixed in 1.0.3: `Playfield::tick` starts the fight when a group is here and the battle is not already engaged. `meet-group` warps to Dune before the inbound group arrives and checks that the fight starts with those 3 raiders.
 
 ### Groups aimed at a world or moon never arrive
 

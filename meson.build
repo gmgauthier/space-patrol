@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.2',
+  version: '1.0.3',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -102,6 +102,18 @@ m5_finish = executable(
   dependencies: [gtkmm],
 )
 test('m5-finish', m5_finish)
+
+meet_group = executable(
+  'space-patrol-meet-group',
+  'tests/test_meet_group.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('meet-group', meet_group)
 
 install_data(
   'data/space-patrol.desktop',
