@@ -45,7 +45,7 @@ The ISO already includes Maelstrom, AisleRiot, Micropolis, and Zork. Maelstrom i
 
 Kablamo! is Minesweeper. Alaska is Klondike. Space Patrol does not absorb either.
 
-Sideboard learns a guest from the GitHub topic `lcos-guest`, `sideboard.ini` (`display=Space Patrol`), and a release `.deb`. That mark waits for the 1.0.0 release.
+Sideboard learns a guest from the GitHub topic `lcos-guest`, `sideboard.ini` (`display=Space Patrol`), and a release `.deb`. The 1.0.0 release is published. The mark is on the default branch.
 
 ## 3. House rules
 
@@ -286,7 +286,7 @@ Shipped as `0.5.0`. Command ship ends every group. Saucers join after the destro
 
 ### M5 — 1.0
 
-Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery waits for that release.
+Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release.
 
 ## 10. Parked
 
