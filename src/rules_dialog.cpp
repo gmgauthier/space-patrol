@@ -28,8 +28,9 @@ const char* kRules =
     "hull and ship systems. After "
     "the raiders, saucers attack if that group carries them. The ship computer selects the ion "
     "cannon. Pulse cannot hit a shielded saucer. The ion cannon can. Saucers drop their shields "
-    "while they fire. After the last saucer, or after the last "
-    "raider when the group has no saucers, the command ship appears. Each group ends with a "
+    "while they fire. A saucer takes two hits. After the last saucer, or after the last "
+    "raider when the group has no saucers, the command ship appears. The command ship takes "
+    "three hits. Each group ends with a "
     "command ship. After a few clears, new groups include saucers, groups move faster, and the "
     "chart holds more groups. Score and rank stay on screen. The run ends when energy is empty, "
     "the cutter is destroyed, every city is gone, or every station is gone.";

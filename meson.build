@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.2.1',
+  version: '1.3.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -215,6 +215,20 @@ m6_sound = executable(
   dependencies: gst_deps,
 )
 test('m6-sound', m6_sound, env: ['SPACE_PATROL_AUDIO_SINK=fakesink'])
+
+m7_anim = executable(
+  'space-patrol-m7-anim',
+  'tests/test_m7_anim.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/joystick.cpp',
+  'src/sound.cpp',
+  include_directories: inc,
+  dependencies: gst_deps,
+)
+test('m7-anim', m7_anim, env: ['SPACE_PATROL_AUDIO_SINK=fakesink'])
 
 install_data(
   'data/space-patrol.desktop',

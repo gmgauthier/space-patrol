@@ -432,6 +432,7 @@ void Battle::spawn_saucers(int count)
     saucer.vy = (next_unit() * 2.0 - 1.0) * 0.14;
     saucer.alive = true;
     saucer.shields_up = true;
+    saucer.hull = kSaucerHull;
     saucer.fire_wait = 1.2 + next_unit();
     saucers_.push_back(saucer);
   }
@@ -572,6 +573,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
         bolt.x = saucer.x;
         bolt.y = saucer.y;
         bolt.z = saucer.z;
+        bolt.age = 0;
         bolt.live = true;
         bolts_.push_back(bolt);
       }
@@ -606,6 +608,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
     bolt.x = raider.x;
     bolt.y = raider.y;
     bolt.z = raider.z;
+    bolt.age = 0;
     bolt.live = true;
     bolts_.push_back(bolt);
     break;
@@ -615,6 +618,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
     bolt.x = command_.x;
     bolt.y = command_.y;
     bolt.z = command_.z;
+    bolt.age = 0;
     bolt.live = true;
     bolts_.push_back(bolt);
   }
@@ -626,6 +630,7 @@ void Battle::tick_bolts(double dt, double yaw_rate, double climb_rate)
     if (!bolt.live)
       continue;
     carry(bolt.x, bolt.y, bolt.z, dt, yaw_rate, climb_rate);
+    bolt.age += dt;
     bolt.z -= 2.4 * dt;
     bolt.x *= 1.0 - 0.35 * dt;
     bolt.y *= 1.0 - 0.35 * dt;
@@ -684,11 +689,14 @@ bool Battle::hit_pulse(Pulse& pulse)
     if (dx * dx + dy * dy + dz * dz <= (radius + 0.06) * (radius + 0.06)) {
       if (campaign_ && saucer.shields_up && !pulse.ion)
         continue;
-      saucer.alive = false;
       pulse.live = false;
       ++hits_;
-      ++saucer_kills_;
-      ++destroy_cues_;
+      --saucer.hull;
+      if (saucer.hull <= 0) {
+        saucer.alive = false;
+        ++saucer_kills_;
+        ++destroy_cues_;
+      }
       return true;
     }
   }

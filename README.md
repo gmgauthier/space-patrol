@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.2.1.** Hull hits play an explosion, low hull reuses the energy alarm, and warp plays a rising swoosh. The 1.2.0 sounds remain. Planned next: M7 Animation as `1.3.0`. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.3.0.** Planet texture, a station harbour, brighter enemy bolts, hit flashes, winged raiders, tapered saucers, and two-hit saucers. The 1.2.1 sounds remain. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

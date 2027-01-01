@@ -10,9 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.2.1.** Hull hits play an explosion, low hull reuses the energy alarm, and warp plays a rising swoosh. The 1.2.0 M6 sounds remain. The 1.1.0 play-test fixes remain.
-
-**M7 Animation** is planned as `1.3.0`: 8-bit planet texture, a station drawn in the station starfield, and brighter enemy laser bursts.
+**1.3.0.** Planet texture, a station harbour, brighter enemy bolts, hit flashes, winged raiders, tapered saucers, and two-hit saucers. The 1.2.1 sounds remain. The 1.1.0 play-test fixes remain.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings. Sound and the later drawings stay original too.
 
@@ -97,7 +95,8 @@ The cutter is locked in orbit over the current world, or in open space when the 
 - Raiders fall to the pulse lasers
 - After the raiders, saucers attack if that group carries them. The ship computer selects the ion cannon
 - Pulse lasers cannot hit a shielded saucer. The ion cannon can. Saucers also drop their shields while they fire
-- After the last saucer, or after the last raider when the group has no saucers, the command ship appears
+- A saucer takes two hits. The first hit leaves a crack on the hull. The second hit destroys it
+- After the last saucer, or after the last raider when the group has no saucers, the command ship appears. The command ship takes three hits
 - Holding fire too long overheats the lasers and they misfire
 - `S` toggles shields. Shields drain energy
 - `T` switches the tactical scanner between targets and ship systems
@@ -107,7 +106,7 @@ The cutter is locked in orbit over the current world, or in open space when the 
 
 From M6, the battle window plays original effects: engine noise that follows speed, pulse and ion fire, a misfire click, an enemy-destroyed burst, a hull-hit explosion, a repeating alarm for low energy or low hull, a warp swoosh, and one game-over sound. Pause, lose, and mute silence the engine.
 
-From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon.
+From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon. Raiders keep the diamond hull and gain small vertical wings. Saucers are a slightly wider disc with tapered ends and a small dome. A shield hit flashes the screen cyan. A hull hit flashes it red. The hull-hit explosion still plays only when the shields are down.
 
 ### 5.3 System chart
 
@@ -309,7 +308,7 @@ Shipped as `1.2.0`. Five original effects, generated in process. No sample files
 - Ambient engine noise. Pitch and loudness follow cutter speed. Pause, lose, and mute silence it. The chart keeps a quieter idle drone.
 - Cannon fire. Pulse and ion are distinct. A misfire is a dull click.
 - Enemy destroyed. One original burst when a raider, saucer, or command ship dies.
-- Hull hit. An explosion plays when an enemy laser lowers the hull. A shield hit stays silent.
+- Hull hit. An explosion plays when an enemy laser lowers the hull. A shield hit stays silent. The screen still flashes on both kinds of hit.
 - Alarm. Repeats while energy or hull is at or below 20 and the run is still live. Stops when both recover, on dock repair, on lose, on pause, and on mute.
 - Warp. A rising swoosh plays once when a chart warp starts.
 - Game over. Plays once when the run ends.
@@ -324,13 +323,16 @@ Packaging: `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`, runtime `g
 
 ### M7 — Animation and graphics
 
-Planned as `1.3.0`.
+Shipped as `1.3.0`.
 
 - Planet texture. Keep the 1.1 horizon colours. Add 8-bit bands and shade patches on Nival ice, Dune desert, Vale garden, and Pella rock. Chart bodies get the same limited palette so the worlds stay distinct.
 - Station starfield. The 1.1 harbour box at the bottom of the battle window is too small. At a live station, draw an original station in the starfield: hull, docking ring, and lights, large enough to read as a harbour. A destroyed station stays empty space.
 - Enemy lasers. Bolts are thin red strokes in 1.1. Make them brighter, rounder shots, with a short muzzle burst when they leave a raider, saucer, or command ship. Cutter pulse and ion shots stay as they are.
+- Hit flash. An enemy shot that hits the shields flashes the screen cyan. A shot that hits the hull with the shields down flashes it red. The hull-hit explosion still plays only for the hull hit.
+- Saucers. Draw a slightly wider disc with tapered ends and a small dome, so the ship reads as a saucer.
+- Raiders. Keep the diamond hull and add small vertical wings on each side.
 
-Headless paint tests check horizon shade pixels, station pixels at a live harbour, and bolt size or colour. Live check: Vale, Dune, a station, and an enemy volley.
+Headless paint tests check horizon shade pixels, station pixels at a live harbour, bolt size or colour, the shield and hull flash pixels, and raider wing pixels. Live check: Vale, Dune, a station, an enemy volley, a shield flash, a hull flash, a saucer, and a winged raider.
 
 ## 10. Parked
 

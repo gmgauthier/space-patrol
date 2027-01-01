@@ -59,20 +59,35 @@ int live_groups(const space_patrol::World& world)
   return live;
 }
 
-void hit_saucer(space_patrol::Battle& battle)
+void aim_and_fire(space_patrol::Battle& battle, double x)
 {
-  for (int n = 0; n < 400 && battle.saucers_alive() > 0; ++n) {
-    const double x = battle.saucers().front().x;
-    if (x > 0.08)
-      battle.set_yaw_input(1);
-    else if (x < -0.08)
-      battle.set_yaw_input(-1);
-    else
-      battle.set_yaw_input(0);
-    if (!battle.overheated() && battle.heat() < 0.70)
-      battle.note_fire();
-    battle.tick(0.05);
+  if (x > 0.08)
+    battle.set_yaw_input(1);
+  else if (x < -0.08)
+    battle.set_yaw_input(-1);
+  else
+    battle.set_yaw_input(0);
+  if (!battle.overheated() && battle.heat() < 0.70)
+    battle.note_fire();
+  battle.tick(0.05);
+}
+
+void hit_saucer_once(space_patrol::Battle& battle)
+{
+  const int hits_before = battle.hits();
+  for (int n = 0; n < 400 && battle.hits() == hits_before; ++n) {
+    if (battle.saucers().empty() || !battle.saucers().front().alive)
+      break;
+    aim_and_fire(battle, battle.saucers().front().x);
   }
+  battle.set_yaw_input(0);
+}
+
+void hit_command_once(space_patrol::Battle& battle)
+{
+  const int hits_before = battle.hits();
+  for (int n = 0; n < 400 && battle.hits() == hits_before && battle.command_alive(); ++n)
+    aim_and_fire(battle, battle.command().x);
   battle.set_yaw_input(0);
 }
 
@@ -160,8 +175,30 @@ int main(int argc, char** argv)
   CHECK(battle.ion_cannon());
   CHECK(battle.saucers_alive() == 1);
   CHECK(battle.saucers().front().shields_up);
-  hit_saucer(battle);
+  CHECK(battle.saucers().front().hull == space_patrol::Battle::kSaucerHull);
+  hit_saucer_once(battle);
+  CHECK(battle.hits() == 1);
+  CHECK(battle.saucers_alive() == 1);
+  CHECK(battle.saucers().front().hull == 1);
+  CHECK(battle.take_saucer_kills() == 0);
+  hit_saucer_once(battle);
+  CHECK(battle.hits() == 2);
   CHECK(battle.saucers_alive() == 0);
+  CHECK(battle.take_saucer_kills() == 1);
+
+  battle.reset(9);
+  battle.begin_fight(0, 0, true);
+  CHECK(battle.command_alive());
+  CHECK(battle.command_hull() == space_patrol::Battle::kCommandHull);
+  hit_command_once(battle);
+  CHECK(battle.command_alive());
+  CHECK(battle.command_hull() == 2);
+  hit_command_once(battle);
+  CHECK(battle.command_alive());
+  CHECK(battle.command_hull() == 1);
+  hit_command_once(battle);
+  CHECK(!battle.command_alive());
+  CHECK(battle.take_command_kills() == 1);
 
   ChartField chart;
   chart.open_chart();

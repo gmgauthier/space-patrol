@@ -30,6 +30,7 @@ struct Saucer {
   double vy = 0;
   bool alive = true;
   bool shields_up = true;
+  int hull = 2;
   double fire_wait = 0;
 };
 
@@ -55,6 +56,7 @@ struct Bolt {
   double x = 0;
   double y = 0;
   double z = 1;
+  double age = 0;
   bool live = true;
 };
 
@@ -75,6 +77,7 @@ class Battle {
   static constexpr double kHeatCool = 0.38;
   static constexpr double kOverheat = 1.0;
   static constexpr double kCoolReady = 0.55;
+  static constexpr int kSaucerHull = 2;
   static constexpr int kCommandHull = 3;
 
   void reset(std::uint32_t seed = 1);
