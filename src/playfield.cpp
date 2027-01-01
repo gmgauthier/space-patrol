@@ -197,6 +197,8 @@ void Playfield::reset()
   fight_group_id_ = -1;
   lose_shown_ = false;
   game_over_played_ = false;
+  warp_sound_played_ = false;
+  hull_hit_cues_ = 0;
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
   start_fight();
@@ -287,14 +289,22 @@ void Playfield::drive_sound()
   const int ions = battle_.take_ion_cues();
   const int misfires = battle_.take_misfire_cues();
   const int destroyed = battle_.take_destroy_cues();
+  const int hull_hits = hull_hit_cues_;
+  hull_hit_cues_ = 0;
+  const bool warping = world_.warping();
+  const bool warp_started = warping && !warp_sound_played_;
+  if (warping)
+    warp_sound_played_ = true;
+  else
+    warp_sound_played_ = false;
   if (!sound_enabled_)
     return;
 
   const bool lost = world_.lost() != Lose::None;
   const bool paused = battle_.paused();
-  const bool chart = battle_.view() == View::Chart && !world_.warping();
+  const bool chart = battle_.view() == View::Chart && !warping;
   sound_.set_engine(!lost && !paused, battle_.speed(), chart);
-  sound_.set_alarm(alarm_wanted(world_.energy(), lost, paused, muted_));
+  sound_.set_alarm(alarm_wanted(world_.energy(), world_.hull(), lost, paused, muted_));
   for (int i = 0; i < pulses; ++i)
     sound_.play(Cue::Pulse);
   for (int i = 0; i < ions; ++i)
@@ -303,6 +313,10 @@ void Playfield::drive_sound()
     sound_.play(Cue::Misfire);
   for (int i = 0; i < destroyed; ++i)
     sound_.play(Cue::Destroyed);
+  for (int i = 0; i < hull_hits; ++i)
+    sound_.play(Cue::Hit);
+  if (warp_started)
+    sound_.play(Cue::Warp);
   if (lost && !game_over_played_) {
     sound_.play(Cue::GameOver);
     game_over_played_ = true;
@@ -365,8 +379,12 @@ void Playfield::meet_here()
 void Playfield::sync_campaign()
 {
   const int hits = battle_.take_cutter_hits();
-  for (int i = 0; i < hits; ++i)
+  for (int i = 0; i < hits; ++i) {
+    const double hull_before = world_.hull();
     world_.note_hit();
+    if (world_.hull() < hull_before)
+      ++hull_hit_cues_;
+  }
   world_.add_score(battle_.take_raider_kills() * 100);
   world_.add_score(battle_.take_saucer_kills() * 500);
   world_.add_score(battle_.take_command_kills() * 5000);

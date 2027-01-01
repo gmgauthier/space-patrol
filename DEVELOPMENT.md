@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.2.0.** M6 Sound: original engine noise, cannon fire, enemy destroyed, energy-low alarm, and game over, through GStreamer, with mute on `M`. The 1.1.0 play-test fixes remain.
+**1.2.1.** Hull hits play an explosion, low hull reuses the energy alarm, and warp plays a rising swoosh. The 1.2.0 M6 sounds remain. The 1.1.0 play-test fixes remain.
 
 **M7 Animation** is planned as `1.3.0`: 8-bit planet texture, a station drawn in the station starfield, and brighter enemy laser bursts.
 
@@ -105,7 +105,7 @@ The cutter is locked in orbit over the current world, or in open space when the 
 - `W` is bound. Bombing and the second star system are parked, so `W` shows the bomb sight and has no bases to hit in 1.0
 - From M6, `M` toggles mute. Mute is remembered in the ini
 
-From M6, the battle window plays original effects: engine noise that follows speed, pulse and ion fire, a misfire click, an enemy-destroyed burst, a repeating energy-low alarm, and one game-over sound. Pause, lose, and mute silence the engine. Chart warp stays silent.
+From M6, the battle window plays original effects: engine noise that follows speed, pulse and ion fire, a misfire click, an enemy-destroyed burst, a hull-hit explosion, a repeating alarm for low energy or low hull, a warp swoosh, and one game-over sound. Pause, lose, and mute silence the engine.
 
 From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon.
 
@@ -152,7 +152,7 @@ Working numbers, tunable in play:
 
 Energy drains from shields, from warp, and from hits that get through. Energy at zero ends the run.
 
-Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart. Cockpit messages stay. Energy at or below 20 shows `ENERGY LOW`. From M6, that same gate starts the energy-low alarm. The alarm stops when energy recovers, on dock refuel, on lose, on pause, and on mute.
+Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart. Cockpit messages stay. Energy at or below 20 shows `ENERGY LOW`. From M6, that same gate starts the alarm. From 1.2.1, hull at or below 20 starts the same alarm. A hit that lowers the hull plays an explosion. The alarm stops when both energy and hull recover, on dock repair, on lose, on pause, and on mute.
 
 A station docks automatically, refuels, and repairs. Stations are the only harbour. Direct star recharge is parked.
 
@@ -304,19 +304,21 @@ Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, 
 
 ### M6 — Sound
 
-Shipped as `1.2.0`. Five original effects, generated in process. No sample files from the 1986 game.
+Shipped as `1.2.0`. Five original effects, generated in process. No sample files from the 1986 game. `1.2.1` adds a hull-hit explosion, uses the same alarm for low hull, and plays a warp swoosh.
 
 - Ambient engine noise. Pitch and loudness follow cutter speed. Pause, lose, and mute silence it. The chart keeps a quieter idle drone.
-- Cannon fire. Pulse and ion are distinct. A misfire is a dull click. Chart warp stays silent.
+- Cannon fire. Pulse and ion are distinct. A misfire is a dull click.
 - Enemy destroyed. One original burst when a raider, saucer, or command ship dies.
-- Energy low alarm. Repeats while energy is at or below 20 and the run is still live. Stops when energy recovers, on dock refuel, on lose, on pause, and on mute.
+- Hull hit. An explosion plays when an enemy laser lowers the hull. A shield hit stays silent.
+- Alarm. Repeats while energy or hull is at or below 20 and the run is still live. Stops when both recover, on dock repair, on lose, on pause, and on mute.
+- Warp. A rising swoosh plays once when a chart warp starts.
 - Game over. Plays once when the run ends.
 
 `M` toggles mute. The Game menu gets Mute. Config gains `muted=0`. A missing or broken value is unmuted.
 
 `Sound` owns GStreamer and tries Pulse, then ALSA. `Battle` and `World` stay headless and only raise events. If the sink fails to open, the game keeps running silent.
 
-Headless tests cover event mapping, mute, pause silence, the energy alarm gate, and one-shot game over, using `fakesink`. Live check: hear engine, fire, kill, alarm, and lose, then mute.
+Headless tests cover event mapping, mute, pause silence, the energy and hull alarm gates, hull-hit and warp cues, and one-shot game over, using `fakesink`. Live check: hear engine, fire, kill, hull hit, alarm, warp, and lose, then mute.
 
 Packaging: `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`, runtime `gstreamer1.0-plugins-base`, `gstreamer1.0-plugins-good`, Recommends `gstreamer1.0-pulseaudio | gstreamer1.0-alsa`. The AppImage bundles those plugins.
 

@@ -55,6 +55,7 @@ class World {
   static constexpr double kStationOrbit = 3.45;
   static constexpr double kRim = 4.00;
   static constexpr double kEnergyLow = 20.0;
+  static constexpr double kHullLow = 20.0;
   static constexpr double kIdleDrain = 0.06;
   static constexpr double kShieldDrain = 0.42;
   static constexpr double kHitShield = 3.5;

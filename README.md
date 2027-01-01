@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.2.0.** Original engine, fire, destroy, alarm, and game-over sounds, with mute. The 1.1.0 play-test fixes remain. Planned next: M7 Animation as `1.3.0`. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.2.1.** Hull hits play an explosion, low hull reuses the energy alarm, and warp plays a rising swoosh. The 1.2.0 sounds remain. Planned next: M7 Animation as `1.3.0`. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

@@ -1,3 +1,10 @@
+space-patrol (1.2.1-1) unstable; urgency=medium
+
+  * Hull hits play an explosion, low hull reuses the energy alarm, and warp
+    plays a rising swoosh.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 21:06:36 +0000
+
 space-patrol (1.2.0-1) unstable; urgency=medium
 
   * Original engine, fire, destroy, alarm, and game-over sounds, with mute.

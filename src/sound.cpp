@@ -70,6 +70,46 @@ std::vector<short> noise_burst(double seconds, double amp)
   return out;
 }
 
+std::vector<short> hull_explosion()
+{
+  const int frames = std::max(1, static_cast<int>(0.30 * kRate));
+  std::vector<short> out(static_cast<std::size_t>(frames));
+  std::uint32_t seed = 0x51A7B00Bu;
+  double rumble = 0;
+  for (int i = 0; i < frames; ++i) {
+    seed = seed * 1664525u + 1013904223u;
+    const double n = (static_cast<int>(seed >> 16) / 32768.0) - 1.0;
+    rumble = rumble * 0.86 + n * 0.14;
+    const double t = static_cast<double>(i) / kRate;
+    const double u = static_cast<double>(i) / frames;
+    const double env = (1.0 - u) * (1.0 - u);
+    const double thump = std::sin(2.0 * kPi * 54.0 * t) * std::exp(-7.0 * t);
+    out[static_cast<std::size_t>(i)] = clip_sample(17000.0 * env * (0.72 * rumble + 0.55 * thump));
+  }
+  return out;
+}
+
+std::vector<short> warp_swoosh()
+{
+  const int frames = std::max(1, static_cast<int>(0.62 * kRate));
+  std::vector<short> out(static_cast<std::size_t>(frames));
+  std::uint32_t seed = 0xA11CE5u;
+  double phase = 0;
+  double air = 0;
+  for (int i = 0; i < frames; ++i) {
+    seed = seed * 1664525u + 1013904223u;
+    const double n = (static_cast<int>(seed >> 16) / 32768.0) - 1.0;
+    air = air * 0.78 + n * 0.22;
+    const double u = static_cast<double>(i) / frames;
+    const double freq = 180.0 + 800.0 * u;
+    phase += 2.0 * kPi * freq / kRate;
+    const double env = std::sin(kPi * u);
+    out[static_cast<std::size_t>(i)] =
+        clip_sample(12000.0 * env * (0.78 * std::sin(phase) + 0.22 * air));
+  }
+  return out;
+}
+
 std::vector<short> engine_loop()
 {
   const int frames = kRate;
@@ -103,9 +143,13 @@ std::vector<short> alarm_loop()
 
 }  // namespace
 
-bool alarm_wanted(double energy, bool lost, bool paused, bool muted)
+bool alarm_wanted(double energy, double hull, bool lost, bool paused, bool muted)
 {
-  return !lost && !paused && !muted && energy <= World::kEnergyLow && energy > 0.0;
+  if (lost || paused || muted)
+    return false;
+  const bool energy_low = energy <= World::kEnergyLow && energy > 0.0;
+  const bool hull_low = hull <= World::kHullLow && hull > 0.0;
+  return energy_low || hull_low;
 }
 
 Sound::Sound()
@@ -116,6 +160,8 @@ Sound::Sound()
   ion_ = sweep(280.0, 740.0, 0.14, 15000.0);
   misfire_ = tone(140.0, 0.07, 7000.0, 18.0);
   destroyed_ = noise_burst(0.22, 16000.0);
+  hit_ = hull_explosion();
+  warp_ = warp_swoosh();
   game_over_ = sweep(360.0, 90.0, 0.70, 14000.0);
 }
 
@@ -301,6 +347,12 @@ void Sound::play(Cue cue)
       break;
     case Cue::Destroyed:
       clip = &destroyed_;
+      break;
+    case Cue::Hit:
+      clip = &hit_;
+      break;
+    case Cue::Warp:
+      clip = &warp_;
       break;
     case Cue::GameOver:
       clip = &game_over_;

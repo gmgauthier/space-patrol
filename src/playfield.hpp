@@ -101,6 +101,8 @@ class Playfield : public Gtk::DrawingArea {
   bool sound_enabled_ = false;
   bool muted_ = false;
   bool game_over_played_ = false;
+  bool warp_sound_played_ = false;
+  int hull_hit_cues_ = 0;
   sigc::signal<void()> changed_;
 };
 

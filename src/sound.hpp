@@ -10,9 +10,9 @@ typedef struct _GstElement GstElement;
 
 namespace space_patrol {
 
-enum class Cue { Pulse, Ion, Misfire, Destroyed, Alarm, GameOver };
+enum class Cue { Pulse, Ion, Misfire, Destroyed, Hit, Warp, Alarm, GameOver };
 
-bool alarm_wanted(double energy, bool lost, bool paused, bool muted);
+bool alarm_wanted(double energy, double hull, bool lost, bool paused, bool muted);
 
 /* GStreamer playback of original generated effects. Headless tests use fakesink. */
 class Sound {
@@ -65,6 +65,8 @@ class Sound {
   std::vector<short> ion_;
   std::vector<short> misfire_;
   std::vector<short> destroyed_;
+  std::vector<short> hit_;
+  std::vector<short> warp_;
   std::vector<short> game_over_;
   std::vector<int> voice_at_;
   std::vector<const std::vector<short>*> voices_;

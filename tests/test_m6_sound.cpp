@@ -33,6 +33,22 @@ class MuteField : public space_patrol::Playfield {
     on_key_press_event(&key);
   }
 
+  void press_space()
+  {
+    GdkEventKey key{};
+    key.type = GDK_KEY_PRESS;
+    key.keyval = GDK_KEY_space;
+    on_key_press_event(&key);
+  }
+
+  void press_s()
+  {
+    GdkEventKey key{};
+    key.type = GDK_KEY_PRESS;
+    key.keyval = GDK_KEY_s;
+    on_key_press_event(&key);
+  }
+
   void release_ctrl()
   {
     GdkEventKey key{};
@@ -68,13 +84,16 @@ int main(int argc, char** argv)
   Gtk::Main kit(argc, argv);
   g_setenv("SPACE_PATROL_AUDIO_SINK", "fakesink", TRUE);
 
-  CHECK(space_patrol::alarm_wanted(20.0, false, false, false));
-  CHECK(space_patrol::alarm_wanted(8.0, false, false, false));
-  CHECK(!space_patrol::alarm_wanted(21.0, false, false, false));
-  CHECK(!space_patrol::alarm_wanted(12.0, true, false, false));
-  CHECK(!space_patrol::alarm_wanted(12.0, false, true, false));
-  CHECK(!space_patrol::alarm_wanted(12.0, false, false, true));
-  CHECK(!space_patrol::alarm_wanted(0.0, false, false, false));
+  CHECK(space_patrol::alarm_wanted(20.0, 100.0, false, false, false));
+  CHECK(space_patrol::alarm_wanted(8.0, 100.0, false, false, false));
+  CHECK(space_patrol::alarm_wanted(100.0, 20.0, false, false, false));
+  CHECK(space_patrol::alarm_wanted(100.0, 8.0, false, false, false));
+  CHECK(!space_patrol::alarm_wanted(21.0, 21.0, false, false, false));
+  CHECK(!space_patrol::alarm_wanted(12.0, 100.0, true, false, false));
+  CHECK(!space_patrol::alarm_wanted(12.0, 100.0, false, true, false));
+  CHECK(!space_patrol::alarm_wanted(12.0, 100.0, false, false, true));
+  CHECK(!space_patrol::alarm_wanted(0.0, 100.0, false, false, false));
+  CHECK(!space_patrol::alarm_wanted(100.0, 0.0, false, false, false));
 
   space_patrol::Battle battle;
   battle.reset(2);
@@ -122,11 +141,15 @@ int main(int argc, char** argv)
   sound.play(space_patrol::Cue::Ion);
   sound.play(space_patrol::Cue::Misfire);
   sound.play(space_patrol::Cue::Destroyed);
+  sound.play(space_patrol::Cue::Hit);
+  sound.play(space_patrol::Cue::Warp);
   sound.play(space_patrol::Cue::GameOver);
   CHECK(heard_has(sound, space_patrol::Cue::Pulse));
   CHECK(heard_has(sound, space_patrol::Cue::Ion));
   CHECK(heard_has(sound, space_patrol::Cue::Misfire));
   CHECK(heard_has(sound, space_patrol::Cue::Destroyed));
+  CHECK(heard_has(sound, space_patrol::Cue::Hit));
+  CHECK(heard_has(sound, space_patrol::Cue::Warp));
   CHECK(heard_has(sound, space_patrol::Cue::GameOver));
   sound.set_alarm(true);
   CHECK(sound.alarm_on());
@@ -165,6 +188,50 @@ int main(int argc, char** argv)
   field.tick(0.03);
   CHECK(field.sound().alarm_on());
   CHECK(heard_has(field.sound(), space_patrol::Cue::Alarm));
+  field.world().set_energy(100.0);
+  field.tick(0.03);
+  CHECK(!field.sound().alarm_on());
+  field.world().set_hull(16.0);
+  field.sound().clear_heard();
+  field.tick(0.03);
+  CHECK(field.sound().alarm_on());
+  CHECK(heard_has(field.sound(), space_patrol::Cue::Alarm));
+  field.world().set_hull(100.0);
+  field.tick(0.03);
+  CHECK(!field.sound().alarm_on());
+  field.press_s();
+  CHECK(!field.battle().shields());
+  field.sound().clear_heard();
+  const double hull_before = field.world().hull();
+  for (int i = 0; i < 240 && field.world().hull() >= hull_before; ++i)
+    field.tick(0.03);
+  CHECK(field.world().hull() < hull_before);
+  CHECK(heard_has(field.sound(), space_patrol::Cue::Hit));
+  field.press_s();
+  CHECK(field.battle().shields());
+  field.world().set_hull(100.0);
+  field.sound().clear_heard();
+  bool shield_hit = false;
+  double energy_prev = field.world().energy();
+  for (int i = 0; i < 240 && !shield_hit; ++i) {
+    field.tick(0.03);
+    if (energy_prev - field.world().energy() >= 3.0)
+      shield_hit = true;
+    energy_prev = field.world().energy();
+  }
+  CHECK(shield_hit);
+  CHECK(field.world().hull() == 100.0);
+  CHECK(!heard_has(field.sound(), space_patrol::Cue::Hit));
+  field.press_space();
+  field.tick(0.03);
+  field.sound().clear_heard();
+  field.press_ctrl();
+  field.release_ctrl();
+  CHECK(field.world().warping());
+  field.tick(0.03);
+  CHECK(heard_count(field.sound(), space_patrol::Cue::Warp) == 1);
+  field.tick(0.03);
+  CHECK(heard_count(field.sound(), space_patrol::Cue::Warp) == 1);
   field.press_m();
   CHECK(field.muted());
   field.tick(0.03);

@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.2.0',
+  version: '1.2.1',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
