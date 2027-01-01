@@ -2,9 +2,13 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, `dead-station`, `joystick`, and `rules-dialog`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, `dead-station`, `joystick`, `rules-dialog`, and `chart-labels`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
+
+None.
+
+## Closed
 
 ### Vale and Pella labels overlap on the chart
 
@@ -13,8 +17,8 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Where: `src/playfield.cpp` `Playfield::paint_chart`
 - Trigger: Open the chart while Pella is close to Vale on the Vale side of the label.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
+- Fixed in 1.0.9: Vale and Pella labels sit on the side away from each other, and a label that would hit another body or name moves to a free side. `chart-labels` paints the chart with Pella above Vale and again with Pella below Vale, and checks that both names are drawn and the gap between the bodies stays clear.
 
-## Closed
 
 ### Rules Close covers the last visible line
 

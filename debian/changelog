@@ -1,3 +1,9 @@
+space-patrol (1.0.9-1) unstable; urgency=medium
+
+  * Vale and Pella chart labels stay apart.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 19:29:11 +0000
+
 space-patrol (1.0.8-1) unstable; urgency=medium
 
   * The Rules Close button sits below the last visible rules line.

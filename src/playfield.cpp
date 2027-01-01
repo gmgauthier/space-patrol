@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 namespace space_patrol {
 namespace {
@@ -67,6 +68,113 @@ void body_colour(BodyKind kind, const char* name, double& r, double& g, double& 
     g = 0.62;
     b = 0.40;
   }
+}
+
+int moon_of(const World& world, int parent)
+{
+  for (int i = 0; i < static_cast<int>(world.bodies().size()); ++i) {
+    if (world.body(i).parent == parent)
+      return i;
+  }
+  return -1;
+}
+
+struct LabelBox {
+  double x0 = 0;
+  double y0 = 0;
+  double x1 = 0;
+  double y1 = 0;
+};
+
+struct LabelSpot {
+  double lx = 0;
+  double ly = 0;
+  LabelBox box;
+};
+
+bool boxes_overlap(LabelBox a, LabelBox b)
+{
+  return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+}
+
+bool hits_any(LabelBox box, const std::vector<LabelBox>& taken)
+{
+  for (const LabelBox& other : taken) {
+    if (boxes_overlap(box, other))
+      return true;
+  }
+  return false;
+}
+
+LabelBox text_box(double lx, double ly, const Cairo::TextExtents& extents)
+{
+  LabelBox box;
+  box.x0 = lx + extents.x_bearing;
+  box.y0 = ly + extents.y_bearing;
+  box.x1 = box.x0 + extents.width;
+  box.y1 = box.y0 + extents.height;
+  return box;
+}
+
+LabelBox body_box(double x, double y, double radius)
+{
+  return {x - radius, y - radius, x + radius, y + radius};
+}
+
+LabelSpot spot_at(double x, double y, const Cairo::TextExtents& extents, int side)
+{
+  LabelSpot spot;
+  if (side == 0) {
+    spot.lx = x - extents.width * 0.5 - extents.x_bearing;
+    spot.ly = y - 16.0;
+  } else if (side == 1) {
+    spot.lx = x - extents.width * 0.5 - extents.x_bearing;
+    spot.ly = y + 24.0;
+  } else if (side == 2) {
+    spot.lx = x - 16.0 - extents.width - extents.x_bearing;
+    spot.ly = y + 4.0;
+  } else {
+    spot.lx = x + 16.0;
+    spot.ly = y + 4.0;
+  }
+  spot.box = text_box(spot.lx, spot.ly, extents);
+  return spot;
+}
+
+int preferred_side(double away_x, double away_y)
+{
+  if (std::fabs(away_y) >= std::fabs(away_x))
+    return away_y < 0.0 ? 0 : 1;
+  return away_x < 0.0 ? 2 : 3;
+}
+
+LabelSpot choose_spot(double x, double y, const Cairo::TextExtents& extents, double away_x,
+                      double away_y, const std::vector<LabelBox>& taken)
+{
+  const int first = preferred_side(away_x, away_y);
+  int order[4] = {first, 0, 0, 0};
+  if (first <= 1) {
+    order[1] = 2;
+    order[2] = 3;
+    order[3] = first == 0 ? 1 : 0;
+  } else {
+    order[1] = 0;
+    order[2] = 1;
+    order[3] = first == 2 ? 3 : 2;
+  }
+  LabelSpot fallback = spot_at(x, y, extents, order[0]);
+  for (int side : order) {
+    const LabelSpot spot = spot_at(x, y, extents, side);
+    if (!hits_any(spot.box, taken))
+      return spot;
+  }
+  return fallback;
+}
+
+void draw_spot(const Cairo::RefPtr<Cairo::Context>& cr, const LabelSpot& spot, const char* name)
+{
+  cr->move_to(spot.lx, spot.ly);
+  cr->show_text(name);
 }
 
 }  // namespace
@@ -492,7 +600,6 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
       cr->move_to(x + 4.0, y - 4.0);
       cr->line_to(x - 4.0, y + 4.0);
       cr->stroke();
-      cr->set_source_rgb(0.52, 0.54, 0.50);
     } else {
       cr->set_source_rgb(r, g, b);
       if (body.kind == BodyKind::Station) {
@@ -503,15 +610,7 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
         cr->arc(x, y, radius, 0, 2.0 * M_PI);
         cr->fill();
       }
-      cr->set_source_rgb(0.78, 0.84, 0.92);
     }
-    if (body.kind == BodyKind::Moon)
-      cr->move_to(x + 8, y + 14);
-    else if (body.kind == BodyKind::Station)
-      cr->move_to(x + 8, y + 4);
-    else
-      cr->move_to(x - 10, y - 10);
-    cr->show_text(body.name);
   }
 
   if (world_.radio()) {
@@ -579,6 +678,84 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     cr->set_line_width(1.6);
     cr->arc(tx, ty, 12.0, 0, 2.0 * M_PI);
     cr->stroke();
+  }
+
+  cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_NORMAL);
+  cr->set_font_size(11);
+  std::vector<LabelBox> taken;
+
+  auto obstacles_for = [&](int skip) {
+    std::vector<LabelBox> obstacles;
+    obstacles.push_back(body_box(map.cx, map.cy, 10.0));
+    for (int j = 1; j < static_cast<int>(world_.bodies().size()); ++j) {
+      if (j == skip)
+        continue;
+      double x = 0;
+      double y = 0;
+      chart_xy(map, world_.body_pos(j), x, y);
+      const double radius = world_.body(j).kind == BodyKind::Moon ? 8.0 : 12.0;
+      obstacles.push_back(body_box(x, y, radius));
+    }
+    for (const LabelBox& box : taken)
+      obstacles.push_back(box);
+    return obstacles;
+  };
+
+  auto paint_default = [&](int i, double lx, double ly) {
+    const Body& body = world_.body(i);
+    double x = 0;
+    double y = 0;
+    chart_xy(map, world_.body_pos(i), x, y);
+    Cairo::TextExtents extents;
+    cr->get_text_extents(body.name, extents);
+    const std::vector<LabelBox> obstacles = obstacles_for(i);
+    LabelSpot spot;
+    spot.lx = lx;
+    spot.ly = ly;
+    spot.box = text_box(lx, ly, extents);
+    if (hits_any(spot.box, obstacles))
+      spot = choose_spot(x, y, extents, x - map.cx, y - map.cy, obstacles);
+    if (body.kind == BodyKind::Station && !body.alive)
+      cr->set_source_rgb(0.52, 0.54, 0.50);
+    else
+      cr->set_source_rgb(0.78, 0.84, 0.92);
+    draw_spot(cr, spot, body.name);
+    taken.push_back(spot.box);
+  };
+
+  for (int i = 1; i < static_cast<int>(world_.bodies().size()); ++i) {
+    const Body& body = world_.body(i);
+    if (body.kind == BodyKind::Moon || moon_of(world_, i) >= 0)
+      continue;
+    double x = 0;
+    double y = 0;
+    chart_xy(map, world_.body_pos(i), x, y);
+    if (body.kind == BodyKind::Station)
+      paint_default(i, x + 8.0, y + 4.0);
+    else
+      paint_default(i, x - 10.0, y - 10.0);
+  }
+
+  const int moon = moon_of(world_, World::kVale);
+  if (moon >= 0) {
+    double vx = 0;
+    double vy = 0;
+    double mx = 0;
+    double my = 0;
+    chart_xy(map, world_.body_pos(World::kVale), vx, vy);
+    chart_xy(map, world_.body_pos(moon), mx, my);
+    Cairo::TextExtents moon_ext;
+    Cairo::TextExtents vale_ext;
+    cr->get_text_extents(world_.body(moon).name, moon_ext);
+    cr->get_text_extents(world_.body(World::kVale).name, vale_ext);
+    cr->set_source_rgb(0.78, 0.84, 0.92);
+    const LabelSpot moon_spot =
+        choose_spot(mx, my, moon_ext, mx - vx, my - vy, obstacles_for(moon));
+    draw_spot(cr, moon_spot, world_.body(moon).name);
+    taken.push_back(moon_spot.box);
+    const LabelSpot vale_spot =
+        choose_spot(vx, vy, vale_ext, vx - mx, vy - my, obstacles_for(World::kVale));
+    draw_spot(cr, vale_spot, world_.body(World::kVale).name);
   }
 
   cr->set_source_rgb(0.78, 0.84, 0.92);

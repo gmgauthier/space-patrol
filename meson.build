@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.8',
+  version: '1.0.9',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -164,6 +164,19 @@ rules_dialog = executable(
   dependencies: [gtkmm],
 )
 test('rules-dialog', rules_dialog)
+
+chart_labels = executable(
+  'space-patrol-chart-labels',
+  'tests/test_chart_labels.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/joystick.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('chart-labels', chart_labels)
 
 install_data(
   'data/space-patrol.desktop',
