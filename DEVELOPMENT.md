@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**0.2.0.** M1 chart and warp: Helios, the four worlds, three stations, trajectory, and arrival in orbit or open space. Cockpit fire does not change a run yet. Completing this plan is the **1.0** release.
+**0.3.0.** M2 opening Vale fight: raiders, pulse lasers, heat, steering, speed, and the starfield tied to that motion. Clear the raiders. Completing this plan is the **1.0** release.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -274,7 +274,7 @@ Shipped as `0.2.0`. `World` places Helios, the four worlds, and three stations. 
 
 ### M2 — First fight
 
-The opening Vale fight: raiders, pulse lasers, heat, steering, speed, and the starfield tied to that motion. Clear the raiders. Headless tests cover a hit, a miss, overheat, a cleared raider pack, and star recycle after forward flight.
+Shipped as `0.3.0`. The opening Vale fight: raiders, pulse lasers, heat, steering, speed, and the starfield tied to that motion. Clear the raiders. Headless tests cover a hit, a miss, overheat, a cleared raider pack, and star recycle after forward flight. The command ship, saucers, chart groups, city loss, docking, lose checks, and score stay later.
 
 ### M3 — Campaign pressure
 

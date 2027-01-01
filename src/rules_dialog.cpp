@@ -13,8 +13,11 @@ const char* kRules =
     "cursor and the dotted trajectory. A circle marks a world, moon, or station under the "
     "cursor. Left Ctrl warps to that destination. With no destination circled, Left Ctrl does "
     "nothing. After a warp to a station, Up and Down climb and dive. P pauses. S toggles "
-    "shields. T switches the scanner. W switches the bomb sight. Cockpit fire does not change "
-    "a run yet.\n\n"
+    "shields. T switches the scanner. W switches the bomb sight.\n\n"
+    "The opening fight is over Vale. Raiders weave in the battle window. Hold Left Ctrl to "
+    "fire the pulse lasers. A pulse that meets a raider destroys it. Holding fire too long "
+    "overheats the lasers and they misfire. Clear the raiders to end the opening pack. The "
+    "command ship, saucers, and chart groups come later.\n\n"
     "The chart shows Helios, Nival, Dune, Vale, Pella, and three stations. Invader groups come "
     "later. Each group ends with a command ship. Saucers join later groups. The run ends when "
     "energy is empty, the cutter is destroyed, every city is gone, or every station is gone.";

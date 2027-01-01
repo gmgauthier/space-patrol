@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '0.2.0',
+  version: '0.3.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -60,6 +60,15 @@ m1_chart = executable(
   include_directories: inc,
 )
 test('m1-chart', m1_chart)
+
+m2_fight = executable(
+  'space-patrol-m2-fight',
+  'tests/test_m2_fight.cpp',
+  'src/starfield.cpp',
+  'src/battle.cpp',
+  include_directories: inc,
+)
+test('m2-fight', m2_fight)
 
 install_data(
   'data/space-patrol.desktop',

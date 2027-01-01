@@ -147,7 +147,9 @@ void Playfield::fire()
     notify();
     return;
   }
+  battle_.set_fire_held(true);
   battle_.note_fire();
+  notify();
 }
 
 void Playfield::arrive()
@@ -217,8 +219,61 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
     cr->stroke();
   }
 
+  if (!world_.warping()) {
+    for (const Pulse& pulse : battle_.pulses()) {
+      if (!pulse.live || pulse.z < Starfield::kNear)
+        continue;
+      Star mark;
+      mark.x = pulse.x;
+      mark.y = pulse.y;
+      mark.z = pulse.z;
+      const ScreenStar shot = battle_.starfield().project(mark, width, height);
+      if (shot.x < -8 || shot.y < -8 || shot.x >= width + 8 || shot.y >= height + 8)
+        continue;
+      const double len = std::clamp(22.0 / pulse.z, 5.0, 16.0);
+      if (pulse.misfire)
+        cr->set_source_rgb(0.98, 0.48, 0.22);
+      else
+        cr->set_source_rgb(0.62, 0.98, 0.90);
+      cr->set_line_width(2.6);
+      cr->move_to(shot.x - 5.0, shot.y + len * 0.40);
+      cr->line_to(shot.x - 5.0, shot.y - len * 0.60);
+      cr->move_to(shot.x + 5.0, shot.y + len * 0.40);
+      cr->line_to(shot.x + 5.0, shot.y - len * 0.60);
+      cr->stroke();
+    }
+
+    for (const Raider& raider : battle_.raiders()) {
+      if (!raider.alive || raider.z < Starfield::kNear)
+        continue;
+      Star mark;
+      mark.x = raider.x;
+      mark.y = raider.y;
+      mark.z = raider.z;
+      const ScreenStar shot = battle_.starfield().project(mark, width, height);
+      if (shot.x < -20 || shot.y < -20 || shot.x >= width + 20 || shot.y >= height + 20)
+        continue;
+      const double size = std::clamp(16.0 / raider.z, 3.5, 13.0);
+      cr->set_source_rgb(0.92, 0.42, 0.28);
+      cr->move_to(shot.x, shot.y - size);
+      cr->line_to(shot.x + size * 0.72, shot.y);
+      cr->line_to(shot.x, shot.y + size * 0.55);
+      cr->line_to(shot.x - size * 0.72, shot.y);
+      cr->close_path();
+      cr->fill();
+      cr->set_source_rgb(0.98, 0.78, 0.42);
+      cr->set_line_width(1.2);
+      cr->move_to(shot.x, shot.y - size);
+      cr->line_to(shot.x + size * 0.72, shot.y);
+      cr->line_to(shot.x, shot.y + size * 0.55);
+      cr->line_to(shot.x - size * 0.72, shot.y);
+      cr->close_path();
+      cr->stroke();
+    }
+  }
+
   const double cx = width * 0.5;
-  const double cy = height * 0.46;
+  const double cy = height * 0.5;
   cr->set_source_rgb(0.85, 0.90, 0.70);
   cr->set_line_width(1.4);
   if (battle_.bomb_sight()) {
@@ -374,11 +429,36 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
+  const char* weapon = battle_.bomb_sight() ? "BOMB" : "PULSE";
   cr->move_to(176, height - 13);
-  cr->show_text(battle_.bomb_sight() ? "BOMB" : "PULSE");
-  cr->move_to(236, height - 13);
+  cr->show_text(weapon);
+  Cairo::TextExtents weapon_ext;
+  cr->get_text_extents(weapon, weapon_ext);
+  const double heat_label_x = 176 + weapon_ext.width + 16;
+  cr->move_to(heat_label_x, height - 13);
+  cr->show_text("HEAT");
+  Cairo::TextExtents heat_ext;
+  cr->get_text_extents("HEAT", heat_ext);
+  const double heat_bar_x = heat_label_x + heat_ext.width + 8;
+  cr->set_source_rgb(0.18, 0.22, 0.20);
+  cr->rectangle(heat_bar_x, height - 24, 70, 10);
+  cr->fill();
+  const double heat = std::clamp(battle_.heat(), 0.0, 1.0);
+  if (battle_.overheated())
+    cr->set_source_rgb(0.90, 0.28, 0.22);
+  else if (heat > 0.70)
+    cr->set_source_rgb(0.92, 0.62, 0.22);
+  else
+    cr->set_source_rgb(0.85, 0.78, 0.32);
+  cr->rectangle(heat_bar_x, height - 24, 70.0 * heat, 10);
+  cr->fill();
+
+  cr->set_source_rgb(0.90, 0.93, 0.86);
+  cr->move_to(heat_bar_x + 82, height - 13);
   cr->show_text(battle_.shields() ? "SHIELDS" : "SHIELDS OFF");
-  cr->move_to(340, height - 13);
+  Cairo::TextExtents shield_ext;
+  cr->get_text_extents(battle_.shields() ? "SHIELDS" : "SHIELDS OFF", shield_ext);
+  cr->move_to(heat_bar_x + 82 + shield_ext.width + 16, height - 13);
   cr->show_text(battle_.scanner_systems() ? "SYSTEMS" : "TARGETS");
 }
 
@@ -456,6 +536,9 @@ bool Playfield::on_key_release_event(GdkEventKey* event)
     case GDK_KEY_Down:
       down_ = false;
       apply_held_keys();
+      return true;
+    case GDK_KEY_Control_L:
+      battle_.set_fire_held(false);
       return true;
     default:
       return false;
