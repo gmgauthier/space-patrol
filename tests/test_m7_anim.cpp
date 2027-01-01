@@ -122,6 +122,16 @@ bool raider_wing(int r, int g, int b)
   return r > 140 && r < 220 && g < 90 && b < 80 && r > g + 50;
 }
 
+bool command_hull(int r, int g, int b)
+{
+  return b > 140 && r > 90 && r < 220 && g < 140 && b > g + 20;
+}
+
+bool command_lamp(int r, int g, int b)
+{
+  return r > 200 && g > 160 && b < 140;
+}
+
 void chart_xy(int width, int height, space_patrol::Vec2 p, int& x, int& y)
 {
   const double cx = width * 0.5;
@@ -307,6 +317,59 @@ int main(int argc, char** argv)
   flash.paint_to(cr, width, height);
   pixel_rgb(surface, 40, 80, sky_r, sky_g, sky_b);
   CHECK(hull_flash(sky_r, sky_g, sky_b));
+
+  ChartField closer;
+  closer.battle().begin_fight(0, 0, true);
+  CHECK(closer.battle().command_alive());
+  bool saw_beam = false;
+  bool saw_lamp_on = false;
+  bool saw_lamp_off = false;
+  for (int i = 0; i < 80 && !(saw_beam && saw_lamp_on && saw_lamp_off); ++i) {
+    closer.tick(0.05);
+    if (!closer.battle().command_alive() || closer.flash_left() > 0.0)
+      continue;
+    space_patrol::Star mark;
+    mark.x = closer.battle().command().x;
+    mark.y = closer.battle().command().y;
+    mark.z = closer.battle().command().z;
+    const space_patrol::ScreenStar shot = closer.battle().starfield().project(mark, width, height);
+    const double size = std::clamp(42.0 / closer.battle().command().z, 10.0, 28.0);
+    const int cx = static_cast<int>(shot.x);
+    const int cy = static_cast<int>(shot.y);
+    if (cx < 24 || cy < 56 || cx >= width - 24 || cy >= height - 56)
+      continue;
+    closer.paint_to(cr, width, height);
+    const int beam_x = static_cast<int>(shot.x - size * 1.20 + size * 0.23);
+    const int beam_y = static_cast<int>(shot.y - size * 0.36);
+    if (beam_x >= 0 && beam_y >= 0 && beam_x < width && beam_y < height) {
+      int br = 0;
+      int bg = 0;
+      int bb = 0;
+      pixel_rgb(surface, beam_x, beam_y, br, bg, bb);
+      if (command_hull(br, bg, bb))
+        saw_beam = true;
+    }
+    const int lamp_x = cx;
+    const int lamp_y = static_cast<int>(shot.y - size * 0.86 * 0.50 - size * 0.22);
+    if (lamp_x >= 0 && lamp_y >= 0 && lamp_x < width && lamp_y < height) {
+      int lr = 0;
+      int lg = 0;
+      int lb = 0;
+      pixel_rgb(surface, lamp_x, lamp_y, lr, lg, lb);
+      if (command_lamp(lr, lg, lb))
+        saw_lamp_on = true;
+      else if (saw_lamp_on)
+        saw_lamp_off = true;
+    }
+  }
+  CHECK(saw_beam);
+  CHECK(saw_lamp_on);
+  CHECK(saw_lamp_off);
+  closer.toggle_pause();
+  const double paused_age = closer.battle().command().age;
+  for (int i = 0; i < 8; ++i)
+    closer.tick(0.05);
+  CHECK(closer.battle().command().age == paused_age);
 
   return suite_test::done("m7-anim");
 }

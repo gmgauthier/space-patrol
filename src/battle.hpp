@@ -39,6 +39,7 @@ struct CommandShip {
   double y = 0;
   double z = 1;
   double vx = 0;
+  double age = 0;
   bool alive = false;
   int hull = 0;
 };

@@ -445,6 +445,7 @@ void Battle::spawn_command()
   command_.z = 5.4;
   command_.vx = 0.12;
   command_.alive = true;
+  command_.age = 0;
   command_.hull = pending_command_hull_ > 0 ? pending_command_hull_ : kCommandHull;
   command_seen_ = true;
 }
@@ -586,6 +587,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
     carry(command_.x, command_.y, command_.z, dt, yaw_rate, climb_rate);
     command_.x += command_.vx * dt;
     command_.z -= 0.16 * dt;
+    command_.age += dt;
     if (command_.x > 1.6 || command_.x < -1.6)
       command_.vx = -command_.vx;
     if (command_.z < Starfield::kNear + 0.4)

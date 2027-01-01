@@ -55,6 +55,10 @@ class Playfield : public Gtk::DrawingArea {
     return flash_hull_;
   }
 
+  Battle& battle()
+  {
+    return battle_;
+  }
   const Battle& battle() const
   {
     return battle_;

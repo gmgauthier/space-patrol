@@ -297,6 +297,47 @@ void paint_saucer_ship(const Cairo::RefPtr<Cairo::Context>& cr, double x, double
   cr->fill();
 }
 
+void paint_command_ship(const Cairo::RefPtr<Cairo::Context>& cr, double x, double y, double size,
+                        double age)
+{
+  const double half_w = size * 1.20;
+  const double spar_h = size * 0.28;
+  const double beam_h = size * 0.86;
+  const double flange_w = size * 0.46;
+  const double flange_h = size * 0.20;
+  const double web_w = size * 0.18;
+  const bool lamp_on = std::fmod(age, 0.70) < 0.35;
+
+  auto ibeam = [&](double cx) {
+    cr->rectangle(cx - flange_w * 0.50, y - beam_h * 0.50, flange_w, flange_h);
+    cr->fill();
+    cr->rectangle(cx - web_w * 0.50, y - beam_h * 0.50, web_w, beam_h);
+    cr->fill();
+    cr->rectangle(cx - flange_w * 0.50, y + beam_h * 0.50 - flange_h, flange_w, flange_h);
+    cr->fill();
+  };
+
+  cr->set_source_rgb(0.72, 0.38, 0.82);
+  cr->rectangle(x - half_w, y - spar_h * 0.50, half_w * 2.0, spar_h);
+  cr->fill();
+  ibeam(x - half_w + flange_w * 0.50);
+  ibeam(x + half_w - flange_w * 0.50);
+
+  cr->set_source_rgb(0.42, 0.20, 0.50);
+  cr->rectangle(x - half_w * 0.62, y + spar_h * 0.08, half_w * 1.24, spar_h * 0.34);
+  cr->fill();
+
+  cr->set_source_rgb(0.86, 0.62, 0.94);
+  cr->set_line_width(1.1);
+  cr->move_to(x, y - spar_h * 0.50);
+  cr->line_to(x, y - beam_h * 0.50 - size * 0.18);
+  cr->stroke();
+
+  cr->set_source_rgb(lamp_on ? 1.0 : 0.42, lamp_on ? 0.92 : 0.28, lamp_on ? 0.42 : 0.16);
+  cr->arc(x, y - beam_h * 0.50 - size * 0.22, std::max(1.6, size * 0.14), 0, 2.0 * M_PI);
+  cr->fill();
+}
+
 void paint_station_harbour(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)
 {
   const double cx = width * 0.50;
@@ -928,9 +969,7 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       mark.z = battle_.command().z;
       const ScreenStar shot = battle_.starfield().project(mark, width, height);
       const double size = std::clamp(42.0 / battle_.command().z, 10.0, 28.0);
-      cr->set_source_rgb(0.72, 0.38, 0.82);
-      cr->rectangle(shot.x - size, shot.y - size * 0.45, size * 2.0, size * 0.90);
-      cr->fill();
+      paint_command_ship(cr, shot.x, shot.y, size, battle_.command().age);
     }
   }
 

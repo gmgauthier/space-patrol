@@ -1,3 +1,10 @@
+space-patrol (1.3.1-1) unstable; urgency=medium
+
+  * The command ship is a slightly wider purple spar with I-beam ends and a
+    blinking lamp.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 21:59:10 +0000
+
 space-patrol (1.3.0-1) unstable; urgency=medium
 
   * Planet texture, a station harbour, brighter enemy bolts, hit flashes,

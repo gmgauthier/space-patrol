@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.3.0.** Planet texture, a station harbour, brighter enemy bolts, hit flashes, winged raiders, tapered saucers, and two-hit saucers. The 1.2.1 sounds remain. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.3.1.** The command ship is a slightly wider purple spar with I-beam ends and a blinking lamp. The 1.3.0 animation remains. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

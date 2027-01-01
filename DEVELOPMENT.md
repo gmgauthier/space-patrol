@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.3.0.** Planet texture, a station harbour, brighter enemy bolts, hit flashes, winged raiders, tapered saucers, and two-hit saucers. The 1.2.1 sounds remain. The 1.1.0 play-test fixes remain.
+**1.3.1.** The command ship is a slightly wider purple spar with I-beam ends and a blinking lamp. The 1.3.0 animation remains. The 1.2.1 sounds remain. The 1.1.0 play-test fixes remain.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings. Sound and the later drawings stay original too.
 
@@ -106,7 +106,7 @@ The cutter is locked in orbit over the current world, or in open space when the 
 
 From M6, the battle window plays original effects: engine noise that follows speed, pulse and ion fire, a misfire click, an enemy-destroyed burst, a hull-hit explosion, a repeating alarm for low energy or low hull, a warp swoosh, and one game-over sound. Pause, lose, and mute silence the engine.
 
-From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon. Raiders keep the diamond hull and gain small vertical wings. Saucers are a slightly wider disc with tapered ends and a small dome. A shield hit flashes the screen cyan. A hull hit flashes it red. The hull-hit explosion still plays only when the shields are down.
+From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon. Raiders keep the diamond hull and gain small vertical wings. Saucers are a slightly wider disc with tapered ends and a small dome. The command ship is a slightly wider purple spar with I-beam ends and a blinking lamp on top. A shield hit flashes the screen cyan. A hull hit flashes it red. The hull-hit explosion still plays only when the shields are down.
 
 ### 5.3 System chart
 
@@ -323,7 +323,7 @@ Packaging: `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`, runtime `g
 
 ### M7 — Animation and graphics
 
-Shipped as `1.3.0`.
+Shipped as `1.3.0`. `1.3.1` draws the command ship as a slightly wider purple spar with I-beam ends and a blinking lamp.
 
 - Planet texture. Keep the 1.1 horizon colours. Add 8-bit bands and shade patches on Nival ice, Dune desert, Vale garden, and Pella rock. Chart bodies get the same limited palette so the worlds stay distinct.
 - Station starfield. The 1.1 harbour box at the bottom of the battle window is too small. At a live station, draw an original station in the starfield: hull, docking ring, and lights, large enough to read as a harbour. A destroyed station stays empty space.
@@ -331,8 +331,9 @@ Shipped as `1.3.0`.
 - Hit flash. An enemy shot that hits the shields flashes the screen cyan. A shot that hits the hull with the shields down flashes it red. The hull-hit explosion still plays only for the hull hit.
 - Saucers. Draw a slightly wider disc with tapered ends and a small dome, so the ship reads as a saucer.
 - Raiders. Keep the diamond hull and add small vertical wings on each side.
+- Command ship. Draw a slightly wider purple spar with I-beam ends and a blinking lamp on top.
 
-Headless paint tests check horizon shade pixels, station pixels at a live harbour, bolt size or colour, the shield and hull flash pixels, and raider wing pixels. Live check: Vale, Dune, a station, an enemy volley, a shield flash, a hull flash, a saucer, and a winged raider.
+Headless paint tests check horizon shade pixels, station pixels at a live harbour, bolt size or colour, the shield and hull flash pixels, raider wing pixels, and the command-ship I-beam and lamp pixels. Live check: Vale, Dune, a station, an enemy volley, a shield flash, a hull flash, a saucer, a winged raider, and a command ship.
 
 ## 10. Parked
 
