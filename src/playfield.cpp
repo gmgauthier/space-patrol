@@ -453,16 +453,29 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     double g = 0;
     double b = 0;
     body_colour(body.kind, body.name, r, g, b);
-    cr->set_source_rgb(r, g, b);
-    if (body.kind == BodyKind::Station) {
+    if (body.kind == BodyKind::Station && !body.alive) {
+      cr->set_source_rgb(0.42, 0.44, 0.40);
+      cr->set_line_width(1.2);
       cr->rectangle(x - 4.0, y - 4.0, 8.0, 8.0);
-      cr->fill();
+      cr->stroke();
+      cr->move_to(x - 4.0, y - 4.0);
+      cr->line_to(x + 4.0, y + 4.0);
+      cr->move_to(x + 4.0, y - 4.0);
+      cr->line_to(x - 4.0, y + 4.0);
+      cr->stroke();
+      cr->set_source_rgb(0.52, 0.54, 0.50);
     } else {
-      const double radius = body.kind == BodyKind::Moon ? 3.5 : 6.0;
-      cr->arc(x, y, radius, 0, 2.0 * M_PI);
-      cr->fill();
+      cr->set_source_rgb(r, g, b);
+      if (body.kind == BodyKind::Station) {
+        cr->rectangle(x - 4.0, y - 4.0, 8.0, 8.0);
+        cr->fill();
+      } else {
+        const double radius = body.kind == BodyKind::Moon ? 3.5 : 6.0;
+        cr->arc(x, y, radius, 0, 2.0 * M_PI);
+        cr->fill();
+      }
+      cr->set_source_rgb(0.78, 0.84, 0.92);
     }
-    cr->set_source_rgb(0.78, 0.84, 0.92);
     if (body.kind == BodyKind::Moon)
       cr->move_to(x + 8, y + 14);
     else if (body.kind == BodyKind::Station)

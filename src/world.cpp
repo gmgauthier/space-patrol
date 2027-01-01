@@ -480,7 +480,7 @@ std::string World::chart_readout() const
     out << "GROUP " << group.id << "  RAIDERS " << group.raiders << "  SAUCERS " << group.saucers;
     return out.str();
   }
-  if (!warp_body(circled_))
+  if (!chart_body(circled_))
     return "NO TARGET";
   const Body& target = body(circled_);
   std::ostringstream out;
@@ -503,7 +503,7 @@ std::string World::chart_message() const
     return "DOCKING";
   if (circled_group_ >= 0 && warp_group(circled_group_))
     return "GROUP " + std::to_string(groups_[static_cast<std::size_t>(circled_group_)].id);
-  if (warp_body(circled_))
+  if (chart_body(circled_))
     return body(circled_).name;
   return "SYSTEM CHART";
 }
@@ -564,7 +564,7 @@ void World::refresh_circled()
   circled_group_ = -1;
   double best = kCapture;
   for (int i = 0; i < static_cast<int>(bodies_.size()); ++i) {
-    if (!warp_body(i))
+    if (!chart_body(i))
       continue;
     const double d = dist(cursor_, body_pos(i));
     if (d <= best) {
@@ -602,11 +602,16 @@ void World::clamp_cursor()
 
 bool World::warp_body(int index) const
 {
+  if (!chart_body(index))
+    return false;
+  return bodies_[static_cast<std::size_t>(index)].alive;
+}
+
+bool World::chart_body(int index) const
+{
   if (index < 0 || index >= static_cast<int>(bodies_.size()))
     return false;
   const Body& target = bodies_[static_cast<std::size_t>(index)];
-  if (!target.alive)
-    return false;
   return target.kind == BodyKind::World || target.kind == BodyKind::Moon ||
          target.kind == BodyKind::Station;
 }

@@ -200,6 +200,7 @@ class World {
   void refresh_circled();
   void clamp_cursor();
   bool warp_body(int index) const;
+  bool chart_body(int index) const;
   bool warp_group(int index) const;
   void tick_groups(double dt);
   void tick_dock(double dt);

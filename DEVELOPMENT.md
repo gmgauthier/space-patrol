@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.0.5.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, start the fight when a group arrives at the cutter's current world, keep a warp to a transit group even if that group arrives during the warp, and show hull on the HUD.
+**1.0.6.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, start the fight when a group arrives at the cutter's current world, keep a warp to a transit group even if that group arrives during the warp, show hull on the HUD, and keep a destroyed station gone on the chart.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -286,7 +286,7 @@ Shipped as `0.5.0`. Command ship ends every group. Saucers join after the destro
 
 ### M5 — 1.0
 
-Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release. `1.0.1` keeps a destroyed command ship gone so the group can clear. `1.0.2` lets invader groups catch orbiting worlds and the moon. `1.0.3` starts the fight when a group arrives at the cutter's current world. `1.0.4` keeps a warp to a transit group even if that group arrives during the warp. `1.0.5` shows hull on the HUD.
+Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release. `1.0.1` keeps a destroyed command ship gone so the group can clear. `1.0.2` lets invader groups catch orbiting worlds and the moon. `1.0.3` starts the fight when a group arrives at the cutter's current world. `1.0.4` keeps a warp to a transit group even if that group arrives during the warp. `1.0.5` shows hull on the HUD. `1.0.6` keeps a destroyed station gone on the chart.
 
 ## 10. Parked
 

@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.5',
+  version: '1.0.6',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -126,6 +126,18 @@ hull_hud = executable(
   dependencies: [gtkmm],
 )
 test('hull-hud', hull_hud)
+
+dead_station = executable(
+  'space-patrol-dead-station',
+  'tests/test_dead_station.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('dead-station', dead_station)
 
 install_data(
   'data/space-patrol.desktop',

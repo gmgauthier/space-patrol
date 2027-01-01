@@ -2,17 +2,9 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, and `hull-hud`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, `hull-hud`, and `dead-station`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
-
-### A destroyed station is still drawn as a live harbour
-
-- Severity: incorrect
-- Confidence: high
-- Where: `src/playfield.cpp` `Playfield::paint_chart`
-- Trigger: Let a group destroy a station, then open the chart.
-- Outcome: `paint_chart` draws every body and does not check `body.alive`. The dead station keeps its square and name. `warp_body` refuses a dead station, so the cursor cannot circle it and the `GONE` readout never appears. `DEVELOPMENT.md` says a destroyed station stays gone.
 
 ### A joystick is not read
 
@@ -39,6 +31,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### A destroyed station is still drawn as a live harbour
+
+- Severity: incorrect
+- Confidence: high
+- Where: `src/playfield.cpp` `Playfield::paint_chart`
+- Trigger: Let a group destroy a station, then open the chart.
+- Outcome: `paint_chart` draws every body and does not check `body.alive`. The dead station keeps its square and name. `warp_body` refuses a dead station, so the cursor cannot circle it and the `GONE` readout never appears. `DEVELOPMENT.md` says a destroyed station stays gone.
+- Fixed in 1.0.6: A dead station is drawn as a hollow mark with an X. The cursor can circle it, the readout shows `GONE`, and warp still refuses it. `dead-station` checks the readout, the refused warp, and the chart paint.
 
 ### Hull has no readout
 
