@@ -74,7 +74,7 @@ void World::reset()
   opening.target = kVale;
   opening.raiders = 5;
   opening.saucers = 0;
-  opening.command = false;
+  opening.command = true;
   opening.attacking = true;
   opening.alive = true;
   opening.speed = kGroupSpeed;
@@ -84,9 +84,9 @@ void World::reset()
   Group inbound;
   inbound.id = next_group_id_++;
   inbound.target = 2;
-  inbound.raiders = 2;
-  inbound.saucers = 2;
-  inbound.command = false;
+  inbound.raiders = 3;
+  inbound.saucers = 0;
+  inbound.command = true;
   inbound.attacking = false;
   inbound.alive = true;
   inbound.speed = kGroupSpeed;
@@ -713,23 +713,32 @@ void World::sync_attack_pos(Group& group)
 
 void World::spawn_next_group()
 {
-  if (live_groups() >= kChartCap)
+  auto spawn_one = [this]() -> bool {
+    const int target = pick_target();
+    if (target < 0)
+      return false;
+    const bool with_saucers = saucers_open();
+    Group group;
+    group.id = next_group_id_++;
+    group.target = target;
+    group.raiders = 3 + (groups_cleared_ % 3);
+    group.saucers = with_saucers ? 1 + (groups_cleared_ % 2) : 0;
+    group.command = true;
+    group.attacking = false;
+    group.alive = true;
+    group.speed = kGroupSpeed + 0.03 * static_cast<double>(groups_cleared_);
+    group.pos = rim_point(spawn_salt_++);
+    groups_.push_back(group);
+    return true;
+  };
+
+  if (live_groups() < kChartCap && !spawn_one())
     return;
-  const int target = pick_target();
-  if (target < 0)
-    return;
-  const bool with_saucers = saucers_open();
-  Group group;
-  group.id = next_group_id_++;
-  group.target = target;
-  group.raiders = 3 + (groups_cleared_ % 3);
-  group.saucers = with_saucers ? 1 + (groups_cleared_ % 2) : 0;
-  group.command = false;
-  group.attacking = false;
-  group.alive = true;
-  group.speed = kGroupSpeed + 0.03 * static_cast<double>(groups_cleared_);
-  group.pos = rim_point(spawn_salt_++);
-  groups_.push_back(group);
+  const int want = wanted_groups();
+  while (live_groups() < want && live_groups() < kChartCap) {
+    if (!spawn_one())
+      return;
+  }
 }
 
 int World::live_groups() const
@@ -740,6 +749,15 @@ int World::live_groups() const
       ++live;
   }
   return live;
+}
+
+int World::wanted_groups() const
+{
+  if (groups_cleared_ >= 4)
+    return kChartCap;
+  if (groups_cleared_ >= 2)
+    return 3;
+  return 2;
 }
 
 int World::pick_target()

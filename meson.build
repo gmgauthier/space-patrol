@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '0.4.0',
+  version: '0.5.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -36,6 +36,7 @@ executable(
   'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
+  'src/settings.cpp',
   'src/about_dialog.cpp',
   'src/rules_dialog.cpp',
   include_directories: inc,
@@ -77,6 +78,18 @@ m3_campaign = executable(
   include_directories: inc,
 )
 test('m3-campaign', m3_campaign)
+
+m4_ramp = executable(
+  'space-patrol-m4-ramp',
+  'tests/test_m4_ramp.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/settings.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('m4-ramp', m4_ramp)
 
 install_data(
   'data/space-patrol.desktop',

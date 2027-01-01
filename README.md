@@ -10,7 +10,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**0.4.0.** The M3 campaign: chart groups, city and station loss, energy, docking, and the four lose checks. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**0.5.0.** The M4 ramp: command ship closers, saucers after the destroyer gate, score, rank, and a saved high score. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

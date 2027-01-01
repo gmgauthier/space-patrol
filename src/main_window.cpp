@@ -4,6 +4,7 @@
 #include "about_dialog.hpp"
 #include "paths.hpp"
 #include "rules_dialog.hpp"
+#include "settings.hpp"
 
 #include <glib.h>
 
@@ -21,6 +22,9 @@ MainWindow::MainWindow()
 
   accel_ = Gtk::AccelGroup::create();
   add_accel_group(accel_);
+
+  settings_.load();
+  playfield_.set_high_score(settings_.high_score);
 
   load_css();
   build_menu();
@@ -127,6 +131,10 @@ bool MainWindow::on_frame()
   const double dt = std::min(0.05, (now - last_tick_) / 1000000.0);
   last_tick_ = now;
   playfield_.tick(dt);
+  if (playfield_.consume_high_score_changed()) {
+    settings_.high_score = playfield_.high_score();
+    settings_.save();
+  }
   return true;
 }
 
@@ -134,6 +142,8 @@ bool MainWindow::on_delete_event(GdkEventAny* event)
 {
   if (timer_.connected())
     timer_.disconnect();
+  settings_.high_score = playfield_.high_score();
+  settings_.save();
   return Gtk::Window::on_delete_event(event);
 }
 

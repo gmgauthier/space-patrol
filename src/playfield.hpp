@@ -17,6 +17,12 @@ class Playfield : public Gtk::DrawingArea {
   void tick(double dt);
   void toggle_pause();
   void new_run();
+  void set_high_score(int high_score);
+  int high_score() const
+  {
+    return high_score_;
+  }
+  bool consume_high_score_changed();
 
   const Battle& battle() const
   {
@@ -56,6 +62,8 @@ class Playfield : public Gtk::DrawingArea {
   bool right_ = false;
   bool up_ = false;
   bool down_ = false;
+  int high_score_ = 0;
+  bool high_score_changed_ = false;
   sigc::signal<void()> changed_;
 };
 

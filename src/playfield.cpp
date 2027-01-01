@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <string>
 
 namespace space_patrol {
@@ -144,7 +145,7 @@ void Playfield::start_fight()
 {
   const Group* group = world_.group_here();
   if (group != nullptr)
-    battle_.begin_fight(group->raiders, group->saucers, false);
+    battle_.begin_fight(group->raiders, group->saucers, true);
   else
     battle_.clear_fight();
 }
@@ -154,15 +155,34 @@ void Playfield::sync_campaign()
   const int hits = battle_.take_cutter_hits();
   for (int i = 0; i < hits; ++i)
     world_.note_hit();
+  world_.add_score(battle_.take_raider_kills() * 100);
+  world_.add_score(battle_.take_saucer_kills() * 500);
+  world_.add_score(battle_.take_command_kills() * 5000);
   if (world_.group_here() != nullptr) {
     world_.note_raiders(battle_.raiders_alive());
     world_.note_saucers(battle_.saucers_left());
-    if (battle_.fight_cleared())
+    if (battle_.command_alive())
+      world_.note_command(true);
+    else if (battle_.fight_cleared())
       world_.note_command(false);
   }
-  battle_.take_raider_kills();
-  battle_.take_saucer_kills();
-  battle_.take_command_kills();
+  if (world_.lost() != Lose::None && world_.score() > high_score_) {
+    high_score_ = world_.score();
+    high_score_changed_ = true;
+  }
+}
+
+void Playfield::set_high_score(int high_score)
+{
+  high_score_ = std::max(0, high_score);
+}
+
+bool Playfield::consume_high_score_changed()
+{
+  if (!high_score_changed_)
+    return false;
+  high_score_changed_ = false;
+  return true;
 }
 
 void Playfield::fire()
@@ -202,7 +222,7 @@ void Playfield::notify()
 std::string Playfield::hud_message() const
 {
   if (world_.lost() != Lose::None)
-    return world_.lose_message();
+    return world_.lose_message() + "  " + world_.rank();
   if (battle_.paused())
     return "GAME PAUSED";
   if (world_.warping())
@@ -517,8 +537,10 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_BOLD);
   cr->set_font_size(13);
   cr->set_source_rgb(0.90, 0.93, 0.86);
+  char score_text[32];
+  std::snprintf(score_text, sizeof(score_text), "SCORE %06d", world_.score());
   cr->move_to(12, 23);
-  cr->show_text("SCORE 000000");
+  cr->show_text(score_text);
 
   const std::string message = hud_message();
   Cairo::TextExtents extents;
@@ -526,8 +548,10 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->move_to((width - extents.width) * 0.5, 23);
   cr->show_text(message);
 
+  char high_text[32];
+  std::snprintf(high_text, sizeof(high_text), "HIGH %06d", high_score_);
   cr->move_to(width - 128, 23);
-  cr->show_text("HIGH 000000");
+  cr->show_text(high_text);
 
   cr->set_font_size(12);
   cr->move_to(12, height - 13);

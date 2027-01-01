@@ -1,3 +1,11 @@
+space-patrol (0.5.0-1) unstable; urgency=medium
+
+  * M4 ramp and closers: command ship ends every group, saucers join
+    after the destroyer gate, speed and group count ramp, score, rank,
+    and high score in the ini.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 18:34:50 +0000
+
 space-patrol (0.4.0-1) unstable; urgency=medium
 
   * M3 campaign pressure: chart groups, city and station loss, energy,

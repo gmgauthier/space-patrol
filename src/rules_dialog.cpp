@@ -21,9 +21,13 @@ const char* kRules =
     "The chart shows Helios, Nival, Dune, Vale, Pella, three stations, and invader groups. "
     "Groups move toward a world or a station. Warp to a group in transit to fight it in open "
     "space. A saucer group left alone over a world destroys cities. A group that reaches a "
-    "station can destroy that station. Warp to a live station to dock, refuel, and repair. The "
-    "command ship comes later. The run ends when energy is empty, the cutter is destroyed, "
-    "every city is gone, or every station is gone.";
+    "station can destroy that station. Warp to a live station to dock, refuel, and repair. After "
+    "the raiders, saucers attack if that group carries them. The ship computer selects the ion "
+    "cannon. Saucers drop their shields while they fire. After the last saucer, or after the last "
+    "raider when the group has no saucers, the command ship appears. Each group ends with a "
+    "command ship. After a few clears, new groups include saucers, groups move faster, and the "
+    "chart holds more groups. Score and rank stay on screen. The run ends when energy is empty, "
+    "the cutter is destroyed, every city is gone, or every station is gone.";
 
 }  // namespace
 

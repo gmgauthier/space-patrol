@@ -3,6 +3,7 @@
 #pragma once
 
 #include "playfield.hpp"
+#include "settings.hpp"
 
 #include <gtkmm.h>
 
@@ -30,6 +31,7 @@ class MainWindow : public Gtk::Window {
   Gtk::Box root_{Gtk::ORIENTATION_VERTICAL, 0};
   Gtk::MenuBar menubar_;
   Playfield playfield_;
+  Settings settings_;
   Glib::RefPtr<Gtk::AccelGroup> accel_;
   sigc::connection timer_;
   gint64 last_tick_ = 0;

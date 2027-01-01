@@ -195,6 +195,7 @@ class World {
   void sync_attack_pos(Group& group);
   void spawn_next_group();
   int live_groups() const;
+  int wanted_groups() const;
   int pick_target();
   Vec2 rim_point(int salt) const;
 
