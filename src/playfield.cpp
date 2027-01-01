@@ -250,15 +250,18 @@ std::string Playfield::hud_message() const
   return battle_.message();
 }
 
-bool Playfield::on_draw(const Cairo::RefPtr<Cairo::Context>& cr)
+void Playfield::paint_to(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)
 {
-  const int width = get_allocated_width();
-  const int height = get_allocated_height();
   if (battle_.view() == View::Chart && !world_.warping())
     paint_chart(cr, width, height);
   else
     paint_cockpit(cr, width, height);
   paint_hud(cr, width, height);
+}
+
+bool Playfield::on_draw(const Cairo::RefPtr<Cairo::Context>& cr)
+{
+  paint_to(cr, get_allocated_width(), get_allocated_height());
   return true;
 }
 
@@ -575,20 +578,35 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->move_to(12, height - 13);
   cr->show_text("ENERGY");
   cr->set_source_rgb(0.18, 0.22, 0.20);
-  cr->rectangle(68, height - 24, 90, 10);
+  cr->rectangle(68, height - 24, 72, 10);
   cr->fill();
-  const double energy_w = 90.0 * (world_.energy() / World::kMaxEnergy);
+  const double energy_w = 72.0 * (world_.energy() / World::kMaxEnergy);
   cr->set_source_rgb(0.25, 0.72, 0.38);
   cr->rectangle(68, height - 24, energy_w, 10);
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
+  cr->move_to(150, height - 13);
+  cr->show_text("HULL");
+  cr->set_source_rgb(0.18, 0.22, 0.20);
+  cr->rectangle(186, height - 24, 72, 10);
+  cr->fill();
+  const double hull_frac = std::clamp(world_.hull() / World::kMaxHull, 0.0, 1.0);
+  const double hull_w = 72.0 * hull_frac;
+  if (hull_frac < 0.30)
+    cr->set_source_rgb(0.90, 0.28, 0.22);
+  else
+    cr->set_source_rgb(0.82, 0.58, 0.24);
+  cr->rectangle(186, height - 24, hull_w, 10);
+  cr->fill();
+
+  cr->set_source_rgb(0.90, 0.93, 0.86);
   const char* weapon = battle_.bomb_sight() ? "BOMB" : (battle_.ion_cannon() ? "ION" : "PULSE");
-  cr->move_to(176, height - 13);
+  cr->move_to(268, height - 13);
   cr->show_text(weapon);
   Cairo::TextExtents weapon_ext;
   cr->get_text_extents(weapon, weapon_ext);
-  const double heat_label_x = 176 + weapon_ext.width + 16;
+  const double heat_label_x = 268 + weapon_ext.width + 16;
   cr->move_to(heat_label_x, height - 13);
   cr->show_text("HEAT");
   Cairo::TextExtents heat_ext;

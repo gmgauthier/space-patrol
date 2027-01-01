@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.4',
+  version: '1.0.5',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -114,6 +114,18 @@ meet_group = executable(
   dependencies: [gtkmm],
 )
 test('meet-group', meet_group)
+
+hull_hud = executable(
+  'space-patrol-hull-hud',
+  'tests/test_hull_hud.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('hull-hud', hull_hud)
 
 install_data(
   'data/space-patrol.desktop',

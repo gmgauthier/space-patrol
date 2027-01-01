@@ -23,6 +23,7 @@ class Playfield : public Gtk::DrawingArea {
     return high_score_;
   }
   bool consume_high_score_changed();
+  void paint_to(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
 
   const Battle& battle() const
   {

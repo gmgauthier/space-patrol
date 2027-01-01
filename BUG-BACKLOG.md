@@ -2,17 +2,9 @@
 
 Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
-`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, and `meet-group`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
+`meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, `m5-finish`, `meet-group`, and `hull-hud`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
 ## Open
-
-### Hull has no readout
-
-- Severity: incorrect
-- Confidence: high
-- Where: `src/playfield.cpp` `Playfield::paint_hud`
-- Trigger: Turn shields off and take hits. Watch the HUD and the `T` systems line.
-- Outcome: Shields-down hits remove 14 hull and can wreck a ship system. Hull 0 ends the run with `SHIP DESTROYED`. The HUD shows energy, weapon, heat, shields, and `TARGETS` or `SYS E W S R`. It never shows hull. The live cockpit and station views had no hull meter.
 
 ### A destroyed station is still drawn as a live harbour
 
@@ -47,6 +39,15 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### Hull has no readout
+
+- Severity: incorrect
+- Confidence: high
+- Where: `src/playfield.cpp` `Playfield::paint_hud`
+- Trigger: Turn shields off and take hits. Watch the HUD and the `T` systems line.
+- Outcome: Shields-down hits remove 14 hull and can wreck a ship system. Hull 0 ends the run with `SHIP DESTROYED`. The HUD shows energy, weapon, heat, shields, and `TARGETS` or `SYS E W S R`. It never shows hull. The live cockpit and station views had no hull meter.
+- Fixed in 1.0.5: The HUD draws a HULL meter from `world_.hull() / World::kMaxHull`. `hull-hud` paints the playfield and checks that the meter shrinks after hull damage.
 
 ### A warp to a transit group is dropped if the group arrives during the warp
 
