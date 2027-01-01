@@ -111,6 +111,7 @@ int main(int argc, char** argv)
   CHECK(world.groups()[static_cast<std::size_t>(vale_second)].raiders == 4);
 
   space_patrol::Playfield field;
+  field.new_run();
   const int extra = field.world().add_group(space_patrol::World::kVale, 4, 0, true,
                                             field.world().body_pos(3));
   field.world().set_group_attacking(extra, true);
@@ -201,6 +202,7 @@ int main(int argc, char** argv)
   CHECK(battle.take_command_kills() == 1);
 
   ChartField chart;
+  chart.new_run();
   chart.open_chart();
   CHECK(chart.battle().view() == space_patrol::View::Chart);
   chart.press_w();

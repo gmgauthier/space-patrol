@@ -6,7 +6,8 @@ namespace space_patrol {
 namespace {
 
 const char* kRules =
-    "Space Patrol opens in the battle window over Vale. The starfield moves with the cutter. "
+    "Space Patrol opens paused in the battle window over Vale and shows PRESS F2 TO PLAY. "
+    "F2 starts the run. The starfield moves with the cutter. "
     "Left and Right yaw. Over a world, Up speeds up and Down brakes. In open space, Up and Down "
     "climb and dive. A stopped cutter still drifts.\n\n"
     "Space switches the battle window and the system chart. On the chart, arrows steer the "

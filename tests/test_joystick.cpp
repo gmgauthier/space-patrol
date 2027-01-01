@@ -44,6 +44,7 @@ int main(int argc, char** argv)
   CHECK(!stick.fire());
 
   space_patrol::Playfield field;
+  field.new_run();
   field.set_joystick_device("");
   const double x0 = field.battle().starfield().mean_screen_x(800, 600);
   field.feed_joystick_axis(0, 32767);

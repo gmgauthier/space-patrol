@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.3.1.** The command ship is a slightly wider purple spar with I-beam ends and a blinking lamp. The 1.3.0 animation remains. The 1.2.1 sounds remain. The 1.1.0 play-test fixes remain.
+**1.3.2.** Launch opens paused and shows `PRESS F2 TO PLAY`. The 1.3.1 command ship remains. The 1.3.0 animation remains. The 1.2.1 sounds remain. The 1.1.0 play-test fixes remain.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings. Sound and the later drawings stay original too.
 
@@ -81,7 +81,7 @@ The garden planet is the start world. The cutter begins in orbit over Vale while
 
 ### 5.1 Start
 
-A new run opens in the battle window over Vale. Score is 0. Energy is full. Shields start on. Three stations sit outside the outer planet orbit. The first group is raiders, then a command ship.
+Launch opens paused in the battle window over Vale and shows `PRESS F2 TO PLAY`. The fight, chart, and starfield stay frozen until F2 or Game, New. A new run then opens in the battle window over Vale. Score is 0. Energy is full. Shields start on. Three stations sit outside the outer planet orbit. The first group is raiders, then a command ship.
 
 ### 5.2 Battle window
 
@@ -218,12 +218,12 @@ Space replaces the battle window with the chart, the trajectory line, and the re
 | Arrows | Stick: steer, speed, or climb |
 | Left Ctrl | Fire, or warp from the chart |
 | Space | Battle window or chart |
-| `P` | Pause |
+| `P` | Pause. On the launch screen, P waits for F2 |
 | `S` | Shields |
 | `T` | Scanner mode |
 | `W` | Space weapons or bomb sight, in the battle window |
 | `M` | Mute, from M6 |
-| F2 | New run |
+| F2 | Start from the launch screen, otherwise a new run |
 
 A joystick, when present, maps the same way: stick to steer, button to fire. Left Ctrl is fire so Space can stay the chart key, matching the 1986 split between the space bar and the stick button.
 
@@ -323,7 +323,7 @@ Packaging: `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`, runtime `g
 
 ### M7 — Animation and graphics
 
-Shipped as `1.3.0`. `1.3.1` draws the command ship as a slightly wider purple spar with I-beam ends and a blinking lamp.
+Shipped as `1.3.0`. `1.3.1` draws the command ship as a slightly wider purple spar with I-beam ends and a blinking lamp. `1.3.2` opens paused and shows `PRESS F2 TO PLAY` until F2 or Game, New.
 
 - Planet texture. Keep the 1.1 horizon colours. Add 8-bit bands and shade patches on Nival ice, Dune desert, Vale garden, and Pella rock. Chart bodies get the same limited palette so the worlds stay distinct.
 - Station starfield. The 1.1 harbour box at the bottom of the battle window is too small. At a live station, draw an original station in the starfield: hull, docking ring, and lights, large enough to read as a harbour. A destroyed station stays empty space.

@@ -37,6 +37,7 @@ int main(int argc, char** argv)
   Gtk::Main kit(argc, argv);
 
   space_patrol::Playfield field;
+  field.new_run();
   CHECK(field.world().hull() == space_patrol::World::kMaxHull);
 
   const int width = 840;

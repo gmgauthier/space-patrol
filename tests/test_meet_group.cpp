@@ -10,6 +10,7 @@ int main(int argc, char** argv)
   Gtk::Main kit(argc, argv);
 
   space_patrol::Playfield field;
+  field.new_run();
   CHECK(field.world().location() == space_patrol::World::kVale);
   CHECK(field.battle().raiders_alive() == 5);
   CHECK(field.battle().engaged());

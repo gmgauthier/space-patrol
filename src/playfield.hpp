@@ -20,6 +20,10 @@ class Playfield : public Gtk::DrawingArea {
   void tick(double dt);
   void toggle_pause();
   void new_run();
+  bool awaiting_start() const
+  {
+    return awaiting_start_;
+  }
   void set_high_score(int high_score);
   int high_score() const
   {
@@ -95,7 +99,9 @@ class Playfield : public Gtk::DrawingArea {
   void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_flash(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
+  void paint_start(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void decay_flash(double dt);
+  void hold_for_start();
   void notify();
   std::string hud_message() const;
 
@@ -120,6 +126,7 @@ class Playfield : public Gtk::DrawingArea {
   int hull_hit_cues_ = 0;
   double flash_left_ = 0;
   bool flash_hull_ = false;
+  bool awaiting_start_ = false;
   sigc::signal<void()> changed_;
 };
 

@@ -1,3 +1,9 @@
+space-patrol (1.3.2-1) unstable; urgency=medium
+
+  * Launch opens paused and shows PRESS F2 TO PLAY.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 22:19:05 +0000
+
 space-patrol (1.3.1-1) unstable; urgency=medium
 
   * The command ship is a slightly wider purple spar with I-beam ends and a

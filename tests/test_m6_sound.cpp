@@ -168,6 +168,7 @@ int main(int argc, char** argv)
   sound.close();
 
   MuteField field;
+  field.new_run();
   CHECK(!field.sound().ready());
   field.tick(0.03);
   CHECK(!field.sound().ready());

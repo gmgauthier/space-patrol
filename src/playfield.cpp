@@ -496,6 +496,7 @@ Playfield::Playfield()
   add_events(Gdk::KEY_PRESS_MASK | Gdk::KEY_RELEASE_MASK | Gdk::BUTTON_PRESS_MASK);
   set_size_request(640, 420);
   reset();
+  hold_for_start();
 }
 
 void Playfield::reset()
@@ -514,8 +515,17 @@ void Playfield::reset()
   flash_hull_ = false;
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
+  awaiting_start_ = false;
   start_fight();
   apply_held_keys();
+  notify();
+}
+
+void Playfield::hold_for_start()
+{
+  awaiting_start_ = true;
+  battle_.set_paused(true);
+  world_.set_paused(true);
   notify();
 }
 
@@ -561,6 +571,8 @@ void Playfield::tick(double dt)
 
 void Playfield::toggle_pause()
 {
+  if (awaiting_start_)
+    return;
   battle_.toggle_pause();
   world_.set_paused(battle_.paused());
   notify();
@@ -791,6 +803,8 @@ std::string Playfield::hud_message() const
 {
   if (world_.lost() != Lose::None)
     return world_.lose_message() + "  " + world_.rank();
+  if (awaiting_start_)
+    return "PRESS F2 TO PLAY";
   if (battle_.paused())
     return "GAME PAUSED";
   if (world_.warping())
@@ -816,6 +830,7 @@ void Playfield::paint_to(const Cairo::RefPtr<Cairo::Context>& cr, int width, int
   else
     paint_cockpit(cr, width, height);
   paint_hud(cr, width, height);
+  paint_start(cr, width, height);
   paint_flash(cr, width, height);
 }
 
@@ -1368,6 +1383,22 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   } else {
     cr->show_text(compact ? "TGT" : "TARGETS");
   }
+}
+
+void Playfield::paint_start(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)
+{
+  if (!awaiting_start_ || world_.lost() != Lose::None)
+    return;
+  cr->set_source_rgba(0.02, 0.03, 0.06, 0.55);
+  cr->paint();
+  cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_BOLD);
+  cr->set_font_size(28);
+  cr->set_source_rgb(0.95, 0.82, 0.35);
+  const char* prompt = "PRESS F2 TO PLAY";
+  Cairo::TextExtents prompt_ext;
+  cr->get_text_extents(prompt, prompt_ext);
+  cr->move_to((width - prompt_ext.width) * 0.5, height * 0.48);
+  cr->show_text(prompt);
 }
 
 void Playfield::paint_flash(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)

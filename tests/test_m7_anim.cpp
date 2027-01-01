@@ -154,6 +154,7 @@ int main(int argc, char** argv)
   auto cr = Cairo::Context::create(surface);
 
   space_patrol::Playfield vale;
+  vale.new_run();
   vale.paint_to(cr, width, height);
   const int vale_band = count_if(surface, 40, 450, 200, 500, vale_shade);
   CHECK(vale_band > 80);
@@ -191,6 +192,7 @@ int main(int argc, char** argv)
   CHECK(saw_wing);
 
   ChartField chart;
+  chart.new_run();
   chart.open_chart();
   const space_patrol::Vec2 dune = chart.world().body_pos(2);
   chart.world().set_cursor(dune.x, dune.y);
@@ -225,6 +227,7 @@ int main(int argc, char** argv)
   CHECK(top_r != bot_r || top_g != bot_g || top_b != bot_b);
 
   ChartField harbour;
+  harbour.new_run();
   harbour.open_chart();
   const space_patrol::Vec2 station =
       harbour.world().body_pos(space_patrol::World::kFirstStation);
@@ -241,6 +244,7 @@ int main(int argc, char** argv)
   CHECK(lights > 20);
 
   space_patrol::Playfield fight;
+  fight.new_run();
   bool saw_bolt = false;
   bool saw_burst = false;
   for (int i = 0; i < 120 && !(saw_bolt && saw_burst); ++i) {
@@ -272,6 +276,7 @@ int main(int argc, char** argv)
   CHECK(saw_burst);
 
   ChartField flash;
+  flash.new_run();
   CHECK(flash.flash_left() == 0.0);
   flash.paint_to(cr, width, height);
   int sky_r = 0;
@@ -319,6 +324,7 @@ int main(int argc, char** argv)
   CHECK(hull_flash(sky_r, sky_g, sky_b));
 
   ChartField closer;
+  closer.new_run();
   closer.battle().begin_fight(0, 0, true);
   CHECK(closer.battle().command_alive());
   bool saw_beam = false;

@@ -58,6 +58,7 @@ int main(int argc, char** argv)
   Gtk::Main kit(argc, argv);
 
   ChartField field;
+  field.new_run();
   field.open_chart();
   CHECK(field.battle().view() == space_patrol::View::Chart);
 
