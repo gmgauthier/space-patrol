@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**0.1.0.** M0 window: cockpit, moving starfield, empty chart, Game and Help. Fire does not change a run yet. Completing this plan is the **1.0** release.
+**0.2.0.** M1 chart and warp: Helios, the four worlds, three stations, trajectory, and arrival in orbit or open space. Cockpit fire does not change a run yet. Completing this plan is the **1.0** release.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -270,7 +270,7 @@ Shipped as `0.1.0`. Meson, `scripts/lint.sh`, the desktop file, the cockpit chro
 
 ### M1 — Chart and warp
 
-`World` places Helios, the four worlds, and three stations. Trajectory, warp, and arrival. Headless tests cover a warp to Vale, a warp to a station, and a refused warp with no destination circled.
+Shipped as `0.2.0`. `World` places Helios, the four worlds, and three stations. The chart cursor steers a dotted trajectory. A circle marks a destination. Left Ctrl warps, then the cutter arrives in orbit or in open space. Headless tests cover a warp to Vale, a warp to a station, and a refused warp with no destination circled.
 
 ### M2 — First fight
 

@@ -20,6 +20,7 @@ void Battle::reset(std::uint32_t seed)
   climb_input_ = 0;
   speed_ = kCruise;
   climb_ = 0;
+  place_ = "VALE";
   refresh_message();
 }
 
@@ -77,6 +78,20 @@ void Battle::toggle_view()
   set_view(view_ == View::Cockpit ? View::Chart : View::Cockpit);
 }
 
+void Battle::set_over_world(bool over_world)
+{
+  over_world_ = over_world;
+  if (over_world_)
+    climb_ = 0;
+  refresh_message();
+}
+
+void Battle::set_place_name(const std::string& name)
+{
+  place_ = name;
+  refresh_message();
+}
+
 void Battle::set_shields(bool on)
 {
   shields_ = on;
@@ -102,7 +117,7 @@ void Battle::cycle_weapon()
 
 void Battle::note_fire()
 {
-  /* M0 binds fire and leaves the run unchanged. */
+  /* Cockpit fire stays a no-op until the first fight. */
 }
 
 void Battle::refresh_message()
@@ -127,7 +142,10 @@ void Battle::refresh_message()
     message_ = "SHIP SYSTEMS";
     return;
   }
-  message_ = over_world_ ? "ORBIT VALE" : "OPEN SPACE";
+  if (over_world_)
+    message_ = "ORBIT " + place_;
+  else
+    message_ = "OPEN SPACE";
 }
 
 }  // namespace space_patrol

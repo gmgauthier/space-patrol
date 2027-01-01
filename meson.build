@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '0.1.0',
+  version: '0.2.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -33,6 +33,7 @@ executable(
   'src/paths.cpp',
   'src/main_window.cpp',
   'src/playfield.cpp',
+  'src/world.cpp',
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/about_dialog.cpp',
@@ -51,6 +52,14 @@ m0_starfield = executable(
   include_directories: inc,
 )
 test('m0-starfield', m0_starfield)
+
+m1_chart = executable(
+  'space-patrol-m1-chart',
+  'tests/test_m1_chart.cpp',
+  'src/world.cpp',
+  include_directories: inc,
+)
+test('m1-chart', m1_chart)
 
 install_data(
   'data/space-patrol.desktop',

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "battle.hpp"
+#include "world.hpp"
 
 #include <gtkmm.h>
 
@@ -21,6 +22,10 @@ class Playfield : public Gtk::DrawingArea {
   {
     return battle_;
   }
+  const World& world() const
+  {
+    return world_;
+  }
 
   sigc::signal<void()>& signal_changed()
   {
@@ -35,11 +40,15 @@ class Playfield : public Gtk::DrawingArea {
 
  private:
   void apply_held_keys();
+  void fire();
+  void arrive();
   void paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void notify();
+  std::string hud_message() const;
 
+  World world_;
   Battle battle_;
   bool left_ = false;
   bool right_ = false;

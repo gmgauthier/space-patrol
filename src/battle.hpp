@@ -11,7 +11,7 @@ namespace space_patrol {
 
 enum class View { Cockpit, Chart };
 
-/* Headless cockpit. M0 holds pose, speed, climb, pause, and the starfield. */
+/* Headless cockpit. Holds pose, speed, climb, pause, and the starfield. */
 class Battle {
  public:
   static constexpr double kCruise = 1.15;
@@ -31,6 +31,8 @@ class Battle {
   void toggle_pause();
   void set_view(View view);
   void toggle_view();
+  void set_over_world(bool over_world);
+  void set_place_name(const std::string& name);
   void set_shields(bool on);
   void toggle_shields();
   void cycle_scanner();
@@ -93,6 +95,7 @@ class Battle {
   int climb_input_ = 0;
   double speed_ = kCruise;
   double climb_ = 0;
+  std::string place_ = "VALE";
   std::string message_ = "ORBIT VALE";
 };
 

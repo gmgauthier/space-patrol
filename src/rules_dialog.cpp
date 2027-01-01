@@ -9,12 +9,15 @@ const char* kRules =
     "Space Patrol opens in the battle window over Vale. The starfield moves with the cutter. "
     "Left and Right yaw. Over a world, Up speeds up and Down brakes. In open space, Up and Down "
     "climb and dive. A stopped cutter still drifts.\n\n"
-    "Space switches the battle window and the system chart. Left Ctrl fires, or warps when the "
-    "chart has a destination. P pauses. S toggles shields. T switches the scanner. W switches "
-    "the bomb sight. Fire does not change a run in this window yet.\n\n"
-    "The chart will show Helios, Nival, Dune, Vale, Pella, three stations, and invader groups. "
-    "Each group ends with a command ship. Saucers join later groups. The run ends when energy "
-    "is empty, the cutter is destroyed, every city is gone, or every station is gone.";
+    "Space switches the battle window and the system chart. On the chart, arrows steer the "
+    "cursor and the dotted trajectory. A circle marks a world, moon, or station under the "
+    "cursor. Left Ctrl warps to that destination. With no destination circled, Left Ctrl does "
+    "nothing. After a warp to a station, Up and Down climb and dive. P pauses. S toggles "
+    "shields. T switches the scanner. W switches the bomb sight. Cockpit fire does not change "
+    "a run yet.\n\n"
+    "The chart shows Helios, Nival, Dune, Vale, Pella, and three stations. Invader groups come "
+    "later. Each group ends with a command ship. Saucers join later groups. The run ends when "
+    "energy is empty, the cutter is destroyed, every city is gone, or every station is gone.";
 
 }  // namespace
 

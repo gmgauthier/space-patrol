@@ -16,6 +16,58 @@ void set_rgb(const Cairo::RefPtr<Cairo::Context>& cr, double r, double g, double
   cr->set_source_rgb(r, g, b);
 }
 
+struct ChartMap {
+  double cx = 0;
+  double cy = 0;
+  double scale = 1;
+};
+
+ChartMap chart_map(int width, int height)
+{
+  ChartMap map;
+  map.cx = width * 0.5;
+  map.cy = height * 0.50;
+  const double span = std::min(width, height) * 0.40;
+  map.scale = span / (World::kStationOrbit + 0.55);
+  return map;
+}
+
+void chart_xy(const ChartMap& map, Vec2 p, double& x, double& y)
+{
+  x = map.cx + p.x * map.scale;
+  y = map.cy - p.y * map.scale;
+}
+
+void body_colour(BodyKind kind, const char* name, double& r, double& g, double& b)
+{
+  if (kind == BodyKind::Station) {
+    r = 0.72;
+    g = 0.78;
+    b = 0.55;
+    return;
+  }
+  if (kind == BodyKind::Moon) {
+    r = 0.70;
+    g = 0.74;
+    b = 0.68;
+    return;
+  }
+  const std::string n = name;
+  if (n == "NIVAL") {
+    r = 0.72;
+    g = 0.84;
+    b = 0.95;
+  } else if (n == "DUNE") {
+    r = 0.82;
+    g = 0.62;
+    b = 0.32;
+  } else {
+    r = 0.28;
+    g = 0.62;
+    b = 0.40;
+  }
+}
+
 }  // namespace
 
 Playfield::Playfield()
@@ -23,19 +75,25 @@ Playfield::Playfield()
   set_can_focus(true);
   add_events(Gdk::KEY_PRESS_MASK | Gdk::KEY_RELEASE_MASK | Gdk::BUTTON_PRESS_MASK);
   set_size_request(640, 420);
-  battle_.reset(1);
+  reset();
 }
 
 void Playfield::reset()
 {
   left_ = right_ = up_ = down_ = false;
+  world_.reset();
   battle_.reset(1);
+  battle_.set_place_name(world_.place_name());
+  battle_.set_over_world(world_.over_world());
   apply_held_keys();
   notify();
 }
 
 void Playfield::tick(double dt)
 {
+  world_.tick(dt);
+  if (world_.consume_arrival())
+    arrive();
   battle_.tick(dt);
   queue_draw();
 }
@@ -43,6 +101,7 @@ void Playfield::tick(double dt)
 void Playfield::toggle_pause()
 {
   battle_.toggle_pause();
+  world_.set_paused(battle_.paused());
   notify();
 }
 
@@ -56,6 +115,14 @@ void Playfield::apply_held_keys()
 {
   const int yaw = (right_ ? 1 : 0) - (left_ ? 1 : 0);
   const int vert = (up_ ? 1 : 0) - (down_ ? 1 : 0);
+  if (battle_.view() == View::Chart && !world_.warping()) {
+    world_.set_stick(yaw, vert);
+    battle_.set_yaw_input(0);
+    battle_.set_speed_input(0);
+    battle_.set_climb_input(0);
+    return;
+  }
+  world_.set_stick(0, 0);
   battle_.set_yaw_input(yaw);
   if (battle_.over_world()) {
     battle_.set_speed_input(vert);
@@ -66,17 +133,53 @@ void Playfield::apply_held_keys()
   }
 }
 
+void Playfield::fire()
+{
+  if (world_.warping() || battle_.paused())
+    return;
+  if (battle_.view() == View::Chart) {
+    if (!world_.request_warp()) {
+      notify();
+      return;
+    }
+    battle_.set_view(View::Cockpit);
+    apply_held_keys();
+    notify();
+    return;
+  }
+  battle_.note_fire();
+}
+
+void Playfield::arrive()
+{
+  battle_.set_place_name(world_.place_name());
+  battle_.set_over_world(world_.over_world());
+  battle_.set_view(View::Cockpit);
+  apply_held_keys();
+}
+
 void Playfield::notify()
 {
   queue_draw();
   changed_.emit();
 }
 
+std::string Playfield::hud_message() const
+{
+  if (battle_.paused())
+    return "GAME PAUSED";
+  if (world_.warping())
+    return "WARP";
+  if (battle_.view() == View::Chart)
+    return world_.chart_message();
+  return battle_.message();
+}
+
 bool Playfield::on_draw(const Cairo::RefPtr<Cairo::Context>& cr)
 {
   const int width = get_allocated_width();
   const int height = get_allocated_height();
-  if (battle_.view() == View::Chart)
+  if (battle_.view() == View::Chart && !world_.warping())
     paint_chart(cr, width, height);
   else
     paint_cockpit(cr, width, height);
@@ -99,15 +202,20 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
     cr->fill();
   }
 
-  const double horizon = height * 0.72;
-  cr->set_source_rgb(0.10, 0.28, 0.22);
-  cr->rectangle(0, horizon, width, height - horizon);
-  cr->fill();
-  cr->set_source_rgb(0.18, 0.46, 0.34);
-  cr->set_line_width(2.0);
-  cr->move_to(0, horizon);
-  cr->curve_to(width * 0.35, horizon - 18, width * 0.65, horizon - 18, width, horizon);
-  cr->stroke();
+  if (world_.warping()) {
+    cr->set_source_rgba(0.55, 0.75, 1.0, 0.18);
+    cr->paint();
+  } else if (battle_.over_world()) {
+    const double horizon = height * 0.72;
+    cr->set_source_rgb(0.10, 0.28, 0.22);
+    cr->rectangle(0, horizon, width, height - horizon);
+    cr->fill();
+    cr->set_source_rgb(0.18, 0.46, 0.34);
+    cr->set_line_width(2.0);
+    cr->move_to(0, horizon);
+    cr->curve_to(width * 0.35, horizon - 18, width * 0.65, horizon - 18, width, horizon);
+    cr->stroke();
+  }
 
   const double cx = width * 0.5;
   const double cy = height * 0.46;
@@ -131,33 +239,104 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
   set_rgb(cr, 0.03, 0.05, 0.10);
   cr->paint();
 
-  const double cx = width * 0.5;
-  const double cy = height * 0.48;
-  cr->set_source_rgb(0.95, 0.82, 0.35);
-  cr->arc(cx, cy, 7.0, 0, 2.0 * M_PI);
-  cr->fill();
+  const ChartMap map = chart_map(width, height);
 
   cr->set_source_rgba(0.45, 0.58, 0.78, 0.55);
   cr->set_line_width(1.0);
-  for (double r : {48.0, 86.0, 124.0, 162.0}) {
-    cr->arc(cx, cy, r, 0, 2.0 * M_PI);
+  for (int i = 1; i <= 3; ++i) {
+    cr->arc(map.cx, map.cy, world_.body(i).orbit_r * map.scale, 0, 2.0 * M_PI);
+    cr->stroke();
+  }
+  cr->arc(map.cx, map.cy, World::kStationOrbit * map.scale, 0, 2.0 * M_PI);
+  cr->stroke();
+
+  double vx = 0;
+  double vy = 0;
+  chart_xy(map, world_.body_pos(World::kVale), vx, vy);
+  cr->set_source_rgba(0.40, 0.55, 0.48, 0.55);
+  cr->arc(vx, vy, world_.body(4).orbit_r * map.scale, 0, 2.0 * M_PI);
+  cr->stroke();
+
+  double hx = 0;
+  double hy = 0;
+  chart_xy(map, {}, hx, hy);
+  cr->set_source_rgb(0.95, 0.82, 0.35);
+  cr->arc(hx, hy, 7.0, 0, 2.0 * M_PI);
+  cr->fill();
+
+  cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_NORMAL);
+  cr->set_font_size(11);
+  for (int i = 1; i < static_cast<int>(world_.bodies().size()); ++i) {
+    const Body& body = world_.body(i);
+    double x = 0;
+    double y = 0;
+    chart_xy(map, world_.body_pos(i), x, y);
+    double r = 0;
+    double g = 0;
+    double b = 0;
+    body_colour(body.kind, body.name, r, g, b);
+    cr->set_source_rgb(r, g, b);
+    if (body.kind == BodyKind::Station) {
+      cr->rectangle(x - 4.0, y - 4.0, 8.0, 8.0);
+      cr->fill();
+    } else {
+      const double radius = body.kind == BodyKind::Moon ? 3.5 : 6.0;
+      cr->arc(x, y, radius, 0, 2.0 * M_PI);
+      cr->fill();
+    }
+    cr->set_source_rgb(0.78, 0.84, 0.92);
+    if (body.kind == BodyKind::Moon)
+      cr->move_to(x + 8, y + 14);
+    else if (body.kind == BodyKind::Station)
+      cr->move_to(x + 8, y + 4);
+    else
+      cr->move_to(x - 10, y - 10);
+    cr->show_text(body.name);
+  }
+
+  double cutter_x = 0;
+  double cutter_y = 0;
+  double cursor_x = 0;
+  double cursor_y = 0;
+  chart_xy(map, world_.cutter(), cutter_x, cutter_y);
+  chart_xy(map, world_.cursor(), cursor_x, cursor_y);
+
+  cr->set_source_rgb(0.90, 0.55, 0.28);
+  cr->set_line_width(1.6);
+  cr->move_to(cutter_x, cutter_y - 7);
+  cr->line_to(cutter_x + 6, cutter_y + 5);
+  cr->line_to(cutter_x - 6, cutter_y + 5);
+  cr->close_path();
+  cr->stroke();
+
+  cr->set_source_rgba(0.85, 0.88, 0.70, 0.90);
+  cr->set_dash(std::vector<double>{4.0, 4.0}, 0);
+  cr->set_line_width(1.2);
+  cr->move_to(cutter_x, cutter_y);
+  cr->line_to(cursor_x, cursor_y);
+  cr->stroke();
+  cr->unset_dash();
+
+  cr->set_source_rgb(0.90, 0.93, 0.86);
+  cr->arc(cursor_x, cursor_y, 3.0, 0, 2.0 * M_PI);
+  cr->fill();
+
+  if (world_.circled() >= 0) {
+    double tx = 0;
+    double ty = 0;
+    chart_xy(map, world_.body_pos(world_.circled()), tx, ty);
+    cr->set_source_rgb(0.95, 0.82, 0.35);
+    cr->set_line_width(1.6);
+    cr->arc(tx, ty, 12.0, 0, 2.0 * M_PI);
     cr->stroke();
   }
 
-  cr->set_source_rgb(0.70, 0.78, 0.90);
-  cr->move_to(cx - 8, cy);
-  cr->line_to(cx + 8, cy);
-  cr->move_to(cx, cy - 8);
-  cr->line_to(cx, cy + 8);
-  cr->stroke();
-
   cr->set_source_rgb(0.78, 0.84, 0.92);
-  cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_NORMAL);
   cr->set_font_size(13);
   cr->move_to(16, 56);
   cr->show_text("HELIOS  —  SYSTEM CHART");
   cr->move_to(16, height - 48);
-  cr->show_text("NO TARGET");
+  cr->show_text(world_.chart_readout());
 }
 
 void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)
@@ -174,7 +353,7 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->move_to(12, 23);
   cr->show_text("SCORE 000000");
 
-  const std::string message = battle_.message();
+  const std::string message = hud_message();
   Cairo::TextExtents extents;
   cr->get_text_extents(message, extents);
   cr->move_to((width - extents.width) * 0.5, 23);
@@ -186,8 +365,12 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->set_font_size(12);
   cr->move_to(12, height - 13);
   cr->show_text("ENERGY");
-  cr->set_source_rgb(0.25, 0.72, 0.38);
+  cr->set_source_rgb(0.18, 0.22, 0.20);
   cr->rectangle(68, height - 24, 90, 10);
+  cr->fill();
+  const double energy_w = 90.0 * (world_.energy() / World::kMaxEnergy);
+  cr->set_source_rgb(0.25, 0.72, 0.38);
+  cr->rectangle(68, height - 24, energy_w, 10);
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
@@ -219,13 +402,15 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       apply_held_keys();
       return true;
     case GDK_KEY_space:
-      battle_.toggle_view();
-      notify();
+      if (!world_.warping()) {
+        battle_.toggle_view();
+        apply_held_keys();
+        notify();
+      }
       return true;
     case GDK_KEY_p:
     case GDK_KEY_P:
-      battle_.toggle_pause();
-      notify();
+      toggle_pause();
       return true;
     case GDK_KEY_s:
     case GDK_KEY_S:
@@ -243,7 +428,7 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       notify();
       return true;
     case GDK_KEY_Control_L:
-      battle_.note_fire();
+      fire();
       return true;
     case GDK_KEY_F2:
       new_run();
