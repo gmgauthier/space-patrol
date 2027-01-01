@@ -1,3 +1,9 @@
+space-patrol (1.0.2-1) unstable; urgency=medium
+
+  * Invader groups catch orbiting worlds and the moon.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 18:57:32 +0000
+
 space-patrol (1.0.1-1) unstable; urgency=medium
 
   * A destroyed command ship stays gone, so the group can clear.

@@ -36,7 +36,7 @@ struct Group {
   bool command = false;
   bool attacking = false;
   bool alive = true;
-  double speed = 0.20;
+  double speed = 0.60;
   double city_wait = 0;
   double station_wait = 0;
 };
@@ -59,7 +59,7 @@ class World {
   static constexpr double kHitHull = 14.0;
   static constexpr double kCityPeriod = 6.0;
   static constexpr double kStationPeriod = 9.0;
-  static constexpr double kGroupSpeed = 0.20;
+  static constexpr double kGroupSpeed = 0.60;
   static constexpr int kVale = 3;
   static constexpr int kFirstStation = 5;
   static constexpr int kChartCap = 4;

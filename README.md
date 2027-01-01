@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.0.1.** The completed plan, plus a patch that keeps a destroyed command ship gone so the group can clear. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.0.2.** The completed plan, plus patches that keep a destroyed command ship gone and let invader groups catch orbiting worlds and the moon. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|

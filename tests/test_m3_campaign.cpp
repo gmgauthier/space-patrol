@@ -105,5 +105,29 @@ int main()
   const space_patrol::Vec2 moved = world.group_pos(1);
   CHECK(moved.x != start.x || moved.y != start.y);
 
+  world.reset();
+  CHECK(world.groups()[1].target == 2);
+  CHECK(!world.groups()[1].attacking);
+  bool dune_arrived = false;
+  for (int i = 0; i < 800 && !dune_arrived; ++i) {
+    world.tick(0.05);
+    dune_arrived = world.groups()[1].attacking;
+  }
+  CHECK(dune_arrived);
+  CHECK(world.raiders_at(2) == 3);
+
+  world.reset();
+  const int pella = 4;
+  const int pella_group = world.add_group(pella, 0, 1, false, space_patrol::Vec2{4.0, 0.0});
+  bool pella_arrived = false;
+  for (int i = 0; i < 800 && !pella_arrived; ++i) {
+    world.tick(0.05);
+    pella_arrived = world.groups()[static_cast<std::size_t>(pella_group)].attacking;
+  }
+  CHECK(pella_arrived);
+  const int pella_cities = world.body(pella).cities;
+  world.tick(space_patrol::World::kCityPeriod);
+  CHECK(world.body(pella).cities == pella_cities - 1);
+
   return suite_test::done("m3-campaign");
 }

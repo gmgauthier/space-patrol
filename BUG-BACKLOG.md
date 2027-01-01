@@ -4,17 +4,7 @@ Reviewed 2027-01-01 against the 1.0.0 sources, commit `c96bbad`.
 
 `meson test` runs `m0-starfield`, `m1-chart`, `m2-fight`, `m3-campaign`, `m4-ramp`, and `m5-finish`. Those tests passed. `./scripts/lint.sh` passed. The live window opened over Vale with a moving starfield, five raiders, SCORE and HIGH, the chart, warp, station dock, pause, shields, scanner, bomb sight, Rules, and About. The assertions below are defects against `DEVELOPMENT.md`. Chart cap 4, destroyer gate after 3 clears, and 30 frames a second stay tunable starts and are not listed as bugs.
 
-The M3 group test checks that a transit group moves. It does not check that the group reaches its world.
-
 ## Open
-
-### Groups aimed at a world or moon never arrive
-
-- Severity: incorrect
-- Confidence: high
-- Where: `src/world.cpp` `World::reset`, `World::tick_groups`, `World::spawn_next_group`
-- Trigger: Start a run and watch the inbound group aimed at Dune. Leave any later group aimed at Nival, Dune, Vale, or Pella.
-- Outcome: Group speed starts at 0.20 and rises by 0.03 per clear. Nival, Dune, and Vale move at about 0.25, 0.30, and 0.31 along their orbits. Pella is faster still. A chasing group stays behind the body and never closes to the 0.08 arrival distance. After 120 s the opening Dune group was still in transit, 1.36 units from Dune. Stations do not orbit, so a station-aimed group can arrive. The opening Vale group starts already attacking, so the first fight still happens. City loss from a saucer group left alone over a world does not start for a group that never arrives. Live chart shots showed the inbound lights still off Dune while the planets moved on.
 
 ### A group that arrives while the cutter is already there does not start a fight
 
@@ -73,6 +63,15 @@ The M3 group test checks that a transit group moves. It does not check that the 
 - Outcome: The moon label is drawn below Pella, and the Vale label is drawn above Vale. When the moon is under the planet the two names run together as `VALEPELLA`. Live chart shots showed that overlap.
 
 ## Closed
+
+### Groups aimed at a world or moon never arrive
+
+- Severity: incorrect
+- Confidence: high
+- Where: `src/world.cpp` `World::reset`, `World::tick_groups`, `World::spawn_next_group`
+- Trigger: Start a run and watch the inbound group aimed at Dune. Leave any later group aimed at Nival, Dune, Vale, or Pella.
+- Outcome: Group speed starts at 0.20 and rises by 0.03 per clear. Nival, Dune, and Vale move at about 0.25, 0.30, and 0.31 along their orbits. Pella is faster still. A chasing group stays behind the body and never closes to the 0.08 arrival distance. After 120 s the opening Dune group was still in transit, 1.36 units from Dune. Stations do not orbit, so a station-aimed group can arrive. The opening Vale group starts already attacking, so the first fight still happens. City loss from a saucer group left alone over a world does not start for a group that never arrives. Live chart shots showed the inbound lights still off Dune while the planets moved on.
+- Fixed in 1.0.2: Group speed starts at 0.60, faster than Nival, Dune, Vale, and Pella. The opening Dune group arrives, and a saucer group aimed at Pella arrives and then takes a city. `m3-campaign` checks both arrivals.
 
 ### Destroying the command ship spawns another command ship
 
