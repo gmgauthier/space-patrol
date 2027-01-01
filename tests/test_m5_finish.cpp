@@ -126,6 +126,12 @@ int main()
   CHECK(loaded.have_position);
   CHECK(loaded.x == 120);
   CHECK(loaded.y == 80);
+  CHECK(!loaded.muted);
+  settings.muted = true;
+  settings.save(path);
+  loaded.load(path);
+  CHECK(loaded.muted);
+  CHECK(loaded.high_score == 8800);
   g_free(dir);
 
   return suite_test::done("m5-finish");

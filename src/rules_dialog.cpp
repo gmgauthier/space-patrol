@@ -14,7 +14,7 @@ const char* kRules =
     "cursor. Left Ctrl warps to that destination. With no destination circled, Left Ctrl does "
     "nothing. After a warp to a station, Up and Down climb and dive. P pauses. S toggles "
     "shields. T switches the scanner between targets and ship systems. W switches the bomb "
-    "sight in the battle window.\n\n"
+    "sight in the battle window. M mutes and unmutes sound.\n\n"
     "The opening fight is over Vale. Raiders weave in the battle window and shoot back. Hold "
     "Left Ctrl to fire the pulse lasers. A pulse that meets a raider destroys it. Holding fire "
     "too long overheats the lasers and they misfire. Shields drain energy. A hit with shields "

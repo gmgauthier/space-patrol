@@ -132,6 +132,11 @@ int main()
   space_patrol::Settings loaded;
   loaded.load(path);
   CHECK(loaded.high_score == 12340);
+  CHECK(!loaded.muted);
+  settings.muted = true;
+  settings.save(path);
+  loaded.load(path);
+  CHECK(loaded.muted);
   g_free(dir);
 
   return suite_test::done("m4-ramp");

@@ -8,6 +8,7 @@ namespace space_patrol {
 
 struct Settings {
   int high_score = 0;
+  bool muted = false;
   bool have_size = false;
   int width = 0;
   int height = 0;

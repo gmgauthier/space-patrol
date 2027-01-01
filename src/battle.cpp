@@ -39,6 +39,10 @@ void Battle::reset(std::uint32_t seed)
   raider_kills_ = 0;
   saucer_kills_ = 0;
   command_kills_ = 0;
+  pulse_cues_ = 0;
+  ion_cues_ = 0;
+  misfire_cues_ = 0;
+  destroy_cues_ = 0;
   speed_ = kCruise;
   climb_ = 0;
   heat_ = 0;
@@ -276,6 +280,34 @@ int Battle::take_command_kills()
   return kills;
 }
 
+int Battle::take_pulse_cues()
+{
+  const int cues = pulse_cues_;
+  pulse_cues_ = 0;
+  return cues;
+}
+
+int Battle::take_ion_cues()
+{
+  const int cues = ion_cues_;
+  ion_cues_ = 0;
+  return cues;
+}
+
+int Battle::take_misfire_cues()
+{
+  const int cues = misfire_cues_;
+  misfire_cues_ = 0;
+  return cues;
+}
+
+int Battle::take_destroy_cues()
+{
+  const int cues = destroy_cues_;
+  destroy_cues_ = 0;
+  return cues;
+}
+
 bool Battle::fight_cleared() const
 {
   return campaign_ && engaged_ && pending_saucers_ == 0 && raiders_alive() == 0 &&
@@ -436,6 +468,12 @@ void Battle::try_fire()
   pulse.misfire = overheated_;
   pulse.ion = ion_;
   pulses_.push_back(pulse);
+  if (pulse.misfire)
+    ++misfire_cues_;
+  else if (pulse.ion)
+    ++ion_cues_;
+  else
+    ++pulse_cues_;
 
   heat_ = std::min(1.15, heat_ + kHeatShot);
   if (heat_ >= kOverheat)
@@ -633,6 +671,7 @@ bool Battle::hit_pulse(Pulse& pulse)
       pulse.live = false;
       ++hits_;
       ++raider_kills_;
+      ++destroy_cues_;
       return true;
     }
   }
@@ -649,6 +688,7 @@ bool Battle::hit_pulse(Pulse& pulse)
       pulse.live = false;
       ++hits_;
       ++saucer_kills_;
+      ++destroy_cues_;
       return true;
     }
   }
@@ -663,6 +703,7 @@ bool Battle::hit_pulse(Pulse& pulse)
       if (command_.hull <= 0) {
         command_.alive = false;
         ++command_kills_;
+        ++destroy_cues_;
       }
       return true;
     }

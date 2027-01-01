@@ -61,6 +61,23 @@ do_appimage() {
   meson setup "${ROOT}/build-appimage" "$ROOT" --prefix=/usr
   meson compile -C "${ROOT}/build-appimage"
   DESTDIR="$APPDIR" meson install -C "${ROOT}/build-appimage"
+  # appsrc, convert, resample, Pulse, and ALSA are GStreamer plugins, not
+  # link dependencies. Copy them beside the binary so the image can play.
+  GST_PLUGINS=$(pkg-config --variable=pluginsdir gstreamer-1.0)
+  if [ -n "$GST_PLUGINS" ] && [ -d "$GST_PLUGINS" ]; then
+    mkdir -p "${APPDIR}/usr/lib/gstreamer-1.0"
+    for plugin in libgstapp.so libgstaudioconvert.so libgstaudioresample.so \
+                  libgstcoreelements.so libgstpulseaudio.so libgstalsa.so; do
+      if [ -f "${GST_PLUGINS}/${plugin}" ]; then
+        cp -a "${GST_PLUGINS}/${plugin}" "${APPDIR}/usr/lib/gstreamer-1.0/"
+      fi
+    done
+  fi
+  SCANNER=$(ls /usr/lib/*/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner 2>/dev/null | head -1)
+  if [ -n "$SCANNER" ] && [ -x "$SCANNER" ]; then
+    mkdir -p "${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0"
+    cp -a "$SCANNER" "${APPDIR}/usr/lib/gstreamer1.0/gstreamer-1.0/"
+  fi
   export LINUXDEPLOY_OUTPUT_VERSION="$VERSION"
   export APPIMAGE_EXTRACT_AND_RUN=1
   PLUGIN_ARGS=""

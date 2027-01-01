@@ -1,3 +1,9 @@
+space-patrol (1.2.0-1) unstable; urgency=medium
+
+  * Original engine, fire, destroy, alarm, and game-over sounds, with mute.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 20:41:57 +0000
+
 space-patrol (1.1.0-1) unstable; urgency=medium
 
   * Play-test fixes: warp no longer clears the next group, fights keep

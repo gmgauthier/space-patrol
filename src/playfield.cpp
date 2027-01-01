@@ -196,6 +196,7 @@ void Playfield::reset()
   battle_.reset(1);
   fight_group_id_ = -1;
   lose_shown_ = false;
+  game_over_played_ = false;
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
   start_fight();
@@ -222,6 +223,7 @@ void Playfield::tick(double dt)
       fight_group_id_ = -1;
       lose_shown_ = true;
     }
+    drive_sound();
     queue_draw();
     return;
   }
@@ -236,6 +238,7 @@ void Playfield::tick(double dt)
   battle_.set_scanner_ok(world_.scanner_ok());
   battle_.tick(dt);
   sync_campaign();
+  drive_sound();
   queue_draw();
 }
 
@@ -256,6 +259,54 @@ void Playfield::set_joystick_device(const std::string& path)
 {
   joystick_.set_path(path);
   joy_fire_was_ = false;
+}
+
+bool Playfield::enable_sound()
+{
+  sound_enabled_ = true;
+  const bool ok = sound_.open();
+  sound_.set_muted(muted_);
+  return ok;
+}
+
+void Playfield::set_muted(bool muted)
+{
+  muted_ = muted;
+  sound_.set_muted(muted_);
+}
+
+void Playfield::toggle_mute()
+{
+  set_muted(!muted_);
+  notify();
+}
+
+void Playfield::drive_sound()
+{
+  const int pulses = battle_.take_pulse_cues();
+  const int ions = battle_.take_ion_cues();
+  const int misfires = battle_.take_misfire_cues();
+  const int destroyed = battle_.take_destroy_cues();
+  if (!sound_enabled_)
+    return;
+
+  const bool lost = world_.lost() != Lose::None;
+  const bool paused = battle_.paused();
+  const bool chart = battle_.view() == View::Chart && !world_.warping();
+  sound_.set_engine(!lost && !paused, battle_.speed(), chart);
+  sound_.set_alarm(alarm_wanted(world_.energy(), lost, paused, muted_));
+  for (int i = 0; i < pulses; ++i)
+    sound_.play(Cue::Pulse);
+  for (int i = 0; i < ions; ++i)
+    sound_.play(Cue::Ion);
+  for (int i = 0; i < misfires; ++i)
+    sound_.play(Cue::Misfire);
+  for (int i = 0; i < destroyed; ++i)
+    sound_.play(Cue::Destroyed);
+  if (lost && !game_over_played_) {
+    sound_.play(Cue::GameOver);
+    game_over_played_ = true;
+  }
 }
 
 void Playfield::feed_joystick_axis(int number, int value)
@@ -1072,6 +1123,10 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       ctrl_held_ = true;
       if (world_.lost() == Lose::None)
         fire();
+      return true;
+    case GDK_KEY_m:
+    case GDK_KEY_M:
+      toggle_mute();
       return true;
     case GDK_KEY_F2:
       new_run();

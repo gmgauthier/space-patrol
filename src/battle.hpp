@@ -107,6 +107,10 @@ class Battle {
   int take_raider_kills();
   int take_saucer_kills();
   int take_command_kills();
+  int take_pulse_cues();
+  int take_ion_cues();
+  int take_misfire_cues();
+  int take_destroy_cues();
 
   bool paused() const
   {
@@ -268,6 +272,10 @@ class Battle {
   int raider_kills_ = 0;
   int saucer_kills_ = 0;
   int command_kills_ = 0;
+  int pulse_cues_ = 0;
+  int ion_cues_ = 0;
+  int misfire_cues_ = 0;
+  int destroy_cues_ = 0;
   double speed_ = kCruise;
   double climb_ = 0;
   double heat_ = 0;

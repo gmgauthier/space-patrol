@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.1.0.** The completed plan, plus play-test fixes: warp no longer clears the next group for free, a fight keeps remaining ships and command-ship hull, station kills spawn a replacement group, emptied worlds retarget, the ion cannon hits shielded saucers, radio-out keeps cockpit messages, and the cockpit, chart, warp, and HUD are easier to read. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.2.0.** Original engine, fire, destroy, alarm, and game-over sounds, with mute. The 1.1.0 play-test fixes remain. Planned next: M7 Animation as `1.3.0`. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|
@@ -24,7 +24,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 ## Build
 
 ```
-sudo apt install build-essential meson ninja-build pkg-config g++ libgtkmm-3.0-dev clang-format cppcheck
+sudo apt install build-essential meson ninja-build pkg-config g++ libgtkmm-3.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev clang-format cppcheck
 meson setup build
 meson compile -C build
 meson test -C build

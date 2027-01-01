@@ -8,7 +8,9 @@ Build-Depends:
  ninja-build,
  pkg-config,
  g++,
- libgtkmm-3.0-dev
+ libgtkmm-3.0-dev,
+ libgstreamer1.0-dev,
+ libgstreamer-plugins-base1.0-dev
 Standards-Version: 4.7.0
 Homepage: https://github.com/gmgauthier/space-patrol
 Vcs-Git: https://github.com/gmgauthier/space-patrol.git
@@ -19,7 +21,11 @@ Package: space-patrol
 Architecture: any
 Depends:
  ${misc:Depends},
- ${shlibs:Depends}
+ ${shlibs:Depends},
+ gstreamer1.0-plugins-base,
+ gstreamer1.0-plugins-good
+Recommends:
+ gstreamer1.0-pulseaudio | gstreamer1.0-alsa
 Description: Cockpit-and-chart space combat for The Lunduke Computer Operating System
  Space Patrol is a gtkmm-3 guest. Defend a home star system from the
  battle window and the system chart.

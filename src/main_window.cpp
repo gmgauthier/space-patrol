@@ -25,6 +25,8 @@ MainWindow::MainWindow()
   add_accel_group(accel_);
 
   playfield_.set_high_score(settings_.high_score);
+  playfield_.set_muted(settings_.muted);
+  playfield_.enable_sound();
 
   load_css();
   build_menu();
@@ -34,7 +36,8 @@ MainWindow::MainWindow()
   add(root_);
 
   playfield_.signal_changed().connect([this]() {
-    /* Menu pause label stays Pause. The message window carries the state. */
+    if (settings_.muted != playfield_.muted())
+      store_settings();
   });
 
   show_all();
@@ -86,6 +89,7 @@ void MainWindow::build_menu()
   add_item(*game, "_New", sigc::mem_fun(*this, &MainWindow::on_new), GDK_KEY_F2,
            Gdk::ModifierType(0));
   add_item(*game, "_Pause", sigc::mem_fun(*this, &MainWindow::on_pause));
+  add_item(*game, "_Mute", sigc::mem_fun(*this, &MainWindow::on_mute));
   game->append(*Gtk::manage(new Gtk::SeparatorMenuItem()));
   add_item(*game, "E_xit", sigc::mem_fun(*this, &MainWindow::on_quit));
   add_menu("_Game", *game);
@@ -105,6 +109,12 @@ void MainWindow::on_new()
 void MainWindow::on_pause()
 {
   playfield_.toggle_pause();
+  playfield_.grab_focus();
+}
+
+void MainWindow::on_mute()
+{
+  playfield_.toggle_mute();
   playfield_.grab_focus();
 }
 
@@ -157,6 +167,7 @@ void MainWindow::apply_geometry()
 void MainWindow::store_settings()
 {
   settings_.high_score = playfield_.high_score();
+  settings_.muted = playfield_.muted();
   int width = 0;
   int height = 0;
   get_size(width, height);

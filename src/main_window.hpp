@@ -18,6 +18,7 @@ class MainWindow : public Gtk::Window {
   void build_menu();
   void on_new();
   void on_pause();
+  void on_mute();
   void on_quit();
   void on_rules();
   void on_about();

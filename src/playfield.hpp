@@ -4,6 +4,7 @@
 
 #include "battle.hpp"
 #include "joystick.hpp"
+#include "sound.hpp"
 #include "world.hpp"
 
 #include <gtkmm.h>
@@ -29,6 +30,21 @@ class Playfield : public Gtk::DrawingArea {
   void set_joystick_device(const std::string& path);
   void feed_joystick_axis(int number, int value);
   void feed_joystick_button(int number, bool down);
+  bool enable_sound();
+  void set_muted(bool muted);
+  void toggle_mute();
+  bool muted() const
+  {
+    return muted_;
+  }
+  const Sound& sound() const
+  {
+    return sound_;
+  }
+  Sound& sound()
+  {
+    return sound_;
+  }
 
   const Battle& battle() const
   {
@@ -61,6 +77,7 @@ class Playfield : public Gtk::DrawingArea {
   void start_fight();
   void meet_here();
   void sync_campaign();
+  void drive_sound();
   void paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
   void paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height);
@@ -70,6 +87,7 @@ class Playfield : public Gtk::DrawingArea {
   World world_;
   Battle battle_;
   Joystick joystick_;
+  Sound sound_;
   bool left_ = false;
   bool right_ = false;
   bool up_ = false;
@@ -80,6 +98,9 @@ class Playfield : public Gtk::DrawingArea {
   bool high_score_changed_ = false;
   int fight_group_id_ = -1;
   bool lose_shown_ = false;
+  bool sound_enabled_ = false;
+  bool muted_ = false;
+  bool game_over_played_ = false;
   sigc::signal<void()> changed_;
 };
 

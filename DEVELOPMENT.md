@@ -10,9 +10,11 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.1.0.** The completed plan, plus patches through 1.0.9, plus play-test work: a warp after a clear no longer wipes the next group, a fight keeps remaining ships and command-ship hull, a station kill spawns a replacement group, a group leaves a world with no cities, the ion cannon hits a shielded saucer, radio-out keeps cockpit messages, `W` does nothing on the chart, and the cockpit, chart, warp, lose screen, and HUD are easier to read.
+**1.2.0.** M6 Sound: original engine noise, cannon fire, enemy destroyed, energy-low alarm, and game over, through GStreamer, with mute on `M`. The 1.1.0 play-test fixes remain.
 
-The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
+**M7 Animation** is planned as `1.3.0`: 8-bit planet texture, a station drawn in the station starfield, and brighter enemy laser bursts.
+
+The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings. Sound and the later drawings stay original too.
 
 ## 1. Locked decisions
 
@@ -21,7 +23,7 @@ The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cock
 | Product | Original guest. Play follows the 1986 XE cockpit-and-chart game |
 | Name | Space Patrol. Binary `space-patrol` |
 | Cockpit motion | Moving starfield. Forward, side-to-side, and up-down |
-| Toolkit | C++17, gtkmm-3.0, GTK3 CSS, Meson (`warning_level=2`) |
+| Toolkit | C++17, gtkmm-3.0, GTK3 CSS, Meson (`warning_level=2`). From M6, GStreamer plays the original effects |
 | Look | One decorated window. Cockpit and chart drawn by Cairo. Clearlooks-Phenix draws the menus and dialogs. The window manager draws the title bar |
 | Views | Battle window and system chart. Space switches them |
 | Campaign | One home star system. Continuous ramp. No second star system in 1.0 |
@@ -35,7 +37,7 @@ The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cock
 | Init | No systemd |
 | Network | None |
 | License | The Unlicense |
-| Versioning | Semantic (`MAJOR.MINOR.PATCH`). `meson.build` is the source of truth. The Debian changelog and git tag `vX.Y.Z` match it. `0.1.0` is M0. Later milestones ship as the next `0.x`. Completing this plan is `1.0.0` |
+| Versioning | Semantic (`MAJOR.MINOR.PATCH`). `meson.build` is the source of truth. The Debian changelog and git tag `vX.Y.Z` match it. `0.1.0` is M0. Later milestones ship as the next `0.x`. Completing the 1.0 plan is `1.0.0`. After that, a compatible feature is the next minor. M6 is `1.2.0`. M7 is `1.3.0` |
 
 ## 2. Place in the suite
 
@@ -101,6 +103,11 @@ The cutter is locked in orbit over the current world, or in open space when the 
 - `T` switches the tactical scanner between targets and ship systems
 - `P` pauses and resumes
 - `W` is bound. Bombing and the second star system are parked, so `W` shows the bomb sight and has no bases to hit in 1.0
+- From M6, `M` toggles mute. Mute is remembered in the ini
+
+From M6, the battle window plays original effects: engine noise that follows speed, pulse and ion fire, a misfire click, an enemy-destroyed burst, a repeating energy-low alarm, and one game-over sound. Pause, lose, and mute silence the engine. Chart warp stays silent.
+
+From M7, each world keeps its 1.1 horizon colour and gains 8-bit bands and shade patches. At a live station the starfield shows an original station large enough to read as a harbour. Enemy bolts are brighter, rounder shots, with a short muzzle burst when they leave the cannon.
 
 ### 5.3 System chart
 
@@ -145,7 +152,7 @@ Working numbers, tunable in play:
 
 Energy drains from shields, from warp, and from hits that get through. Energy at zero ends the run.
 
-Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart. Cockpit messages stay. Energy at or below 20 shows `ENERGY LOW`.
+Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart. Cockpit messages stay. Energy at or below 20 shows `ENERGY LOW`. From M6, that same gate starts the energy-low alarm. The alarm stops when energy recovers, on dock refuel, on lose, on pause, and on mute.
 
 A station docks automatically, refuels, and repairs. Stations are the only harbour. Direct star recharge is parked.
 
@@ -158,7 +165,7 @@ The run ends when any one of these is true:
 - every city is gone
 - every station is gone
 
-There is no campaign win. The score and rank stay on screen.
+There is no campaign win. The score and rank stay on screen. From M6, the game-over sound plays once when the run ends.
 
 Working points, from the 1986 table with original names:
 
@@ -184,6 +191,7 @@ The title is `Space Patrol`. The first launch is a cockpit-sized window, and it 
 |                     [ battle window ]                            |
 |                     moving starfield                             |
 |                     planet horizon                               |
+|                     station, when docked                         |
 |                                                                  |
 | energy   hull   weapons   scanner   ship systems                 |
 +------------------------------------------------------------------+
@@ -199,6 +207,7 @@ Space replaces the battle window with the chart, the trajectory line, and the re
 |---|---|
 | New | Start a fresh run |
 | Pause | Same as `P` |
+| Mute | Same as `M`, from M6 |
 | Exit | Close the window |
 | Rules | The sentences in section 5 |
 | About Space Patrol | Name, version, one sentence, the Unlicense, Close |
@@ -214,6 +223,7 @@ Space replaces the battle window with the chart, the trajectory line, and the re
 | `S` | Shields |
 | `T` | Scanner mode |
 | `W` | Space weapons or bomb sight, in the battle window |
+| `M` | Mute, from M6 |
 | F2 | New run |
 
 A joystick, when present, maps the same way: stick to steer, button to fire. Left Ctrl is fire so Space can stay the chart key, matching the 1986 split between the space bar and the stick button.
@@ -227,9 +237,10 @@ height=
 x=
 y=
 high_score=0
+muted=0
 ```
 
-A missing file is the defaults. A broken value falls back per key. Size counts only when both width and height are usable. Position counts only when both `x` and `y` are present. `high_score` is the best finished run.
+A missing file is the defaults. A broken value falls back per key. Size counts only when both width and height are usable. Position counts only when both `x` and `y` are present. `high_score` is the best finished run. From M6, `muted` is `0` or `1`. A missing or broken `muted` is unmuted.
 
 ## 8. Architecture
 
@@ -240,6 +251,8 @@ The split is the same as Alaska: a headless model, and a Cairo view.
 `Battle` holds the current fight: cutter pose, speed, climb, raiders, saucers, the command ship, shots, laser heat, the planet horizon, and the starfield. It is also headless. Each star is a point in a shallow volume in front of the cutter. Forward motion pulls stars toward the camera and recycles a star that passes the near plane. Yaw slides the field sideways. Climb and dive slide it vertically. A fight starts when `World` warps the cutter to a group or a world that has enemies. A cleared fight reports kills and remaining city damage back to `World`.
 
 `Cockpit` and `Chart` are paint and hit-test on one `Gtk::DrawingArea`. They read `World` and `Battle`. The cockpit paints the starfield first, then the planet, then ships and shots. They are not a widget per star or blip.
+
+From M6, `Sound` owns GStreamer. It tries Pulse, then ALSA, matching EarBlaster and Needle. `World` and `Battle` stay headless and only raise events. Effects are generated in process. There are no 1986 sample files. If the sink fails to open, the game keeps running silent.
 
 The game loop is a GLib timeout, target 30 frames a second. Pause stops `World` and `Battle` and leaves the last frame on screen. Chart time and battle time use the same tick, so a fight over Vale does not freeze a group moving toward Dune.
 
@@ -259,8 +272,9 @@ Single-instance lock: `$XDG_RUNTIME_DIR/space-patrol.lock`.
 | `src/battle.*` | Cockpit fight and starfield motion |
 | `src/starfield.*` | Star positions, recycle, and projection, if `Battle` grows too large |
 | `src/playfield.*` | DrawingArea, cockpit paint, chart paint |
+| `src/sound.*` | GStreamer playback of the original effects, from M6 |
 | `src/main_window.*` | Menus, keys, loop, ini |
-| `tests/` | Headless `World` and `Battle` checks |
+| `tests/` | Headless `World` and `Battle` checks. From M6, sound events use `fakesink` |
 
 ## 9. Milestones
 
@@ -288,13 +302,40 @@ Shipped as `0.5.0`. Command ship ends every group. Saucers join after the destro
 
 Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release. `1.0.1` keeps a destroyed command ship gone so the group can clear. `1.0.2` lets invader groups catch orbiting worlds and the moon. `1.0.3` starts the fight when a group arrives at the cutter's current world. `1.0.4` keeps a warp to a transit group even if that group arrives during the warp. `1.0.5` shows hull on the HUD. `1.0.6` keeps a destroyed station gone on the chart. `1.0.7` reads a joystick stick and fire button. `1.0.8` keeps Rules Close below the last visible line. `1.0.9` keeps the Vale and Pella chart labels apart. `1.1.0` is the play-test pass: campaign sync, fight persistence, ion shields, radio messages, and the cockpit and chart drawings.
 
+### M6 — Sound
+
+Shipped as `1.2.0`. Five original effects, generated in process. No sample files from the 1986 game.
+
+- Ambient engine noise. Pitch and loudness follow cutter speed. Pause, lose, and mute silence it. The chart keeps a quieter idle drone.
+- Cannon fire. Pulse and ion are distinct. A misfire is a dull click. Chart warp stays silent.
+- Enemy destroyed. One original burst when a raider, saucer, or command ship dies.
+- Energy low alarm. Repeats while energy is at or below 20 and the run is still live. Stops when energy recovers, on dock refuel, on lose, on pause, and on mute.
+- Game over. Plays once when the run ends.
+
+`M` toggles mute. The Game menu gets Mute. Config gains `muted=0`. A missing or broken value is unmuted.
+
+`Sound` owns GStreamer and tries Pulse, then ALSA. `Battle` and `World` stay headless and only raise events. If the sink fails to open, the game keeps running silent.
+
+Headless tests cover event mapping, mute, pause silence, the energy alarm gate, and one-shot game over, using `fakesink`. Live check: hear engine, fire, kill, alarm, and lose, then mute.
+
+Packaging: `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev`, runtime `gstreamer1.0-plugins-base`, `gstreamer1.0-plugins-good`, Recommends `gstreamer1.0-pulseaudio | gstreamer1.0-alsa`. The AppImage bundles those plugins.
+
+### M7 — Animation and graphics
+
+Planned as `1.3.0`.
+
+- Planet texture. Keep the 1.1 horizon colours. Add 8-bit bands and shade patches on Nival ice, Dune desert, Vale garden, and Pella rock. Chart bodies get the same limited palette so the worlds stay distinct.
+- Station starfield. The 1.1 harbour box at the bottom of the battle window is too small. At a live station, draw an original station in the starfield: hull, docking ring, and lights, large enough to read as a harbour. A destroyed station stays empty space.
+- Enemy lasers. Bolts are thin red strokes in 1.1. Make them brighter, rounder shots, with a short muzzle burst when they leave a raider, saucer, or command ship. Cutter pulse and ion shots stay as they are.
+
+Headless paint tests check horizon shade pixels, station pixels at a live harbour, and bolt size or colour. Live check: Vale, Dune, a station, and an enemy volley.
+
 ## 10. Parked
 
 - Direct star recharge
 - The second star system, bombing runs, and attack bases
 - Difficulty levels that remove stations
 - A campaign win
-- Sound
 - A saved half-played run
 - Gamepad mapping beyond one stick and one button
 
@@ -303,7 +344,7 @@ Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, 
 - A widget per star, planet, or enemy
 - A still starfield in the battle window
 - Star motion that ignores yaw, speed, or climb
-- Copying Atari sprites, planet names, ship names, or the 1986 sounds
+- Copying Atari sprites, planet names, ship names, planet art, or the 1986 sounds
 - A modern 3D engine for a cockpit-and-chart game
 - Space as both the chart key and the fire key
 - Freezing chart time during a battle

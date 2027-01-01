@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.1.0',
+  version: '1.2.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -12,6 +12,9 @@ project(
 )
 
 gtkmm = dependency('gtkmm-3.0')
+gst = dependency('gstreamer-1.0')
+gst_app = dependency('gstreamer-app-1.0')
+gst_deps = [gtkmm, gst, gst_app]
 
 conf = configuration_data()
 conf.set_quoted('VERSION', meson.project_version())
@@ -38,10 +41,11 @@ executable(
   'src/starfield.cpp',
   'src/joystick.cpp',
   'src/settings.cpp',
+  'src/sound.cpp',
   'src/about_dialog.cpp',
   'src/rules_dialog.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
   install: true,
   install_dir: get_option('bindir'),
 )
@@ -112,8 +116,9 @@ meet_group = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('meet-group', meet_group)
 
@@ -125,8 +130,9 @@ hull_hud = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('hull-hud', hull_hud)
 
@@ -138,8 +144,9 @@ dead_station = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('dead-station', dead_station)
 
@@ -151,8 +158,9 @@ joystick = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('joystick', joystick)
 
@@ -173,8 +181,9 @@ chart_labels = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('chart-labels', chart_labels)
 
@@ -186,10 +195,26 @@ playtest = executable(
   'src/battle.cpp',
   'src/starfield.cpp',
   'src/joystick.cpp',
+  'src/sound.cpp',
   include_directories: inc,
-  dependencies: [gtkmm],
+  dependencies: gst_deps,
 )
 test('playtest', playtest)
+
+m6_sound = executable(
+  'space-patrol-m6-sound',
+  'tests/test_m6_sound.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/joystick.cpp',
+  'src/sound.cpp',
+  'src/settings.cpp',
+  include_directories: inc,
+  dependencies: gst_deps,
+)
+test('m6-sound', m6_sound, env: ['SPACE_PATROL_AUDIO_SINK=fakesink'])
 
 install_data(
   'data/space-patrol.desktop',

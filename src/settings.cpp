@@ -62,6 +62,7 @@ bool parse_int(const std::string& text, int& out)
 void Settings::load(const std::string& path)
 {
   high_score = 0;
+  muted = false;
   have_size = false;
   width = 0;
   height = 0;
@@ -81,6 +82,10 @@ void Settings::load(const std::string& path)
   int saved = 0;
   if (parse_int(get_str(kf, "high_score"), saved) && saved >= 0)
     high_score = saved;
+
+  int mute_flag = 0;
+  if (parse_int(get_str(kf, "muted"), mute_flag) && (mute_flag == 0 || mute_flag == 1))
+    muted = mute_flag == 1;
 
   int wide = 0;
   int high = 0;
@@ -109,6 +114,7 @@ void Settings::save(const std::string& path) const
 
   Glib::KeyFile kf;
   kf.set_integer(kGroup, "high_score", high_score);
+  kf.set_integer(kGroup, "muted", muted ? 1 : 0);
   if (have_size) {
     kf.set_integer(kGroup, "width", width);
     kf.set_integer(kGroup, "height", height);
