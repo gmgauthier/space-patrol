@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**0.5.0.** M4 ramp and closers: command ship ends every group, saucers join after the destroyer gate, speed and group count ramp, score, rank, and high score in the ini. Completing this plan is the **1.0** release.
+**1.0.0.** The completed plan: chart, warp, fights, campaign pressure, the ramp, score, and rank.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -286,7 +286,7 @@ Shipped as `0.5.0`. Command ship ends every group. Saucers join after the destro
 
 ### M5 — 1.0
 
-The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery waits for that release.
+Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery waits for that release.
 
 ## 10. Parked
 

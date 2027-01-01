@@ -73,6 +73,9 @@ class World {
   void set_shields(bool on);
   void set_energy(double energy);
   void set_hull(double hull);
+  void set_engines(bool ok);
+  void set_weapons(bool ok);
+  void set_scanner(bool ok);
   void set_radio(bool ok);
 
   bool request_warp();
@@ -107,6 +110,18 @@ class World {
   bool radio() const
   {
     return radio_;
+  }
+  bool engines_ok() const
+  {
+    return engines_ok_;
+  }
+  bool weapons_ok() const
+  {
+    return weapons_ok_;
+  }
+  bool scanner_ok() const
+  {
+    return scanner_ok_;
   }
   Lose lost() const
   {
@@ -194,6 +209,8 @@ class World {
   void start_dock();
   void sync_attack_pos(Group& group);
   void spawn_next_group();
+  void damage_system();
+  void repair_systems();
   int live_groups() const;
   int wanted_groups() const;
   int pick_target();
@@ -219,7 +236,11 @@ class World {
   bool arrived_ = false;
   bool docking_ = false;
   bool shields_ = true;
+  bool engines_ok_ = true;
+  bool weapons_ok_ = true;
+  bool scanner_ok_ = true;
   bool radio_ = true;
+  int damage_salt_ = 1;
   bool group_cleared_ = false;
   bool scored_end_ = false;
   double warp_left_ = 0;

@@ -101,6 +101,9 @@ void Playfield::tick(double dt)
   world_.tick(dt);
   if (world_.consume_arrival())
     arrive();
+  battle_.set_engines_ok(world_.engines_ok());
+  battle_.set_weapons_ok(world_.weapons_ok());
+  battle_.set_scanner_ok(world_.scanner_ok());
   battle_.tick(dt);
   sync_campaign();
   queue_draw();
@@ -231,6 +234,8 @@ std::string Playfield::hud_message() const
     return "DOCKING";
   if (battle_.view() == View::Chart)
     return world_.chart_message();
+  if (!world_.radio())
+    return "RADIO OUT";
   return battle_.message();
 }
 
@@ -317,6 +322,8 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
 
     for (const Raider& raider : battle_.raiders()) {
       if (!raider.alive || raider.z < Starfield::kNear)
+        continue;
+      if (!world_.scanner_ok() && raider.z > 4.2)
         continue;
       Star mark;
       mark.x = raider.x;
@@ -595,7 +602,16 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   Cairo::TextExtents shield_ext;
   cr->get_text_extents(battle_.shields() ? "SHIELDS" : "SHIELDS OFF", shield_ext);
   cr->move_to(heat_bar_x + 82 + shield_ext.width + 16, height - 13);
-  cr->show_text(battle_.scanner_systems() ? "SYSTEMS" : "TARGETS");
+  if (battle_.scanner_systems()) {
+    std::string systems = "SYS";
+    systems += world_.engines_ok() ? " E" : " e";
+    systems += world_.weapons_ok() ? " W" : " w";
+    systems += world_.scanner_ok() ? " S" : " s";
+    systems += world_.radio() ? " R" : " r";
+    cr->show_text(systems);
+  } else {
+    cr->show_text("TARGETS");
+  }
 }
 
 bool Playfield::on_key_press_event(GdkEventKey* event)

@@ -332,6 +332,14 @@ void Battle::refresh_message()
     message_ = "WEAPONS DAMAGED";
     return;
   }
+  if (!engines_ok_) {
+    message_ = "ENGINES DAMAGED";
+    return;
+  }
+  if (!scanner_ok_) {
+    message_ = "SCANNER DAMAGED";
+    return;
+  }
   if (campaign_ && fight_cleared()) {
     message_ = "GROUP CLEAR";
     return;
@@ -601,7 +609,7 @@ void Battle::advance_phase()
 
 bool Battle::hit_pulse(Pulse& pulse)
 {
-  const double radius = pulse.ion ? kHitRadius + 0.08 : kHitRadius;
+  const double radius = (pulse.ion ? kHitRadius + 0.08 : kHitRadius) * (scanner_ok_ ? 1.0 : 0.55);
   for (Raider& raider : raiders_) {
     if (!raider.alive)
       continue;

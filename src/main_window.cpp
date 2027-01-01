@@ -16,14 +16,14 @@ namespace space_patrol {
 MainWindow::MainWindow()
 {
   set_title("Space Patrol");
-  set_default_size(840, 640);
+  settings_.load();
+  apply_geometry();
   set_border_width(0);
   get_style_context()->add_class("space-patrol-window");
 
   accel_ = Gtk::AccelGroup::create();
   add_accel_group(accel_);
 
-  settings_.load();
   playfield_.set_high_score(settings_.high_score);
 
   load_css();
@@ -38,6 +38,8 @@ MainWindow::MainWindow()
   });
 
   show_all();
+  if (settings_.have_position)
+    move(settings_.x, settings_.y);
   playfield_.grab_focus();
   last_tick_ = g_get_monotonic_time();
   timer_ = Glib::signal_timeout().connect(sigc::mem_fun(*this, &MainWindow::on_frame), 33);
@@ -131,10 +133,8 @@ bool MainWindow::on_frame()
   const double dt = std::min(0.05, (now - last_tick_) / 1000000.0);
   last_tick_ = now;
   playfield_.tick(dt);
-  if (playfield_.consume_high_score_changed()) {
-    settings_.high_score = playfield_.high_score();
-    settings_.save();
-  }
+  if (playfield_.consume_high_score_changed())
+    store_settings();
   return true;
 }
 
@@ -142,9 +142,36 @@ bool MainWindow::on_delete_event(GdkEventAny* event)
 {
   if (timer_.connected())
     timer_.disconnect();
-  settings_.high_score = playfield_.high_score();
-  settings_.save();
+  store_settings();
   return Gtk::Window::on_delete_event(event);
+}
+
+void MainWindow::apply_geometry()
+{
+  if (settings_.have_size)
+    set_default_size(settings_.width, settings_.height);
+  else
+    set_default_size(840, 640);
+}
+
+void MainWindow::store_settings()
+{
+  settings_.high_score = playfield_.high_score();
+  int width = 0;
+  int height = 0;
+  get_size(width, height);
+  if (width >= 480 && height >= 360) {
+    settings_.have_size = true;
+    settings_.width = width;
+    settings_.height = height;
+  }
+  int x = 0;
+  int y = 0;
+  get_position(x, y);
+  settings_.have_position = true;
+  settings_.x = x;
+  settings_.y = y;
+  settings_.save();
 }
 
 }  // namespace space_patrol

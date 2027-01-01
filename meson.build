@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '0.5.0',
+  version: '1.0.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -90,6 +90,18 @@ m4_ramp = executable(
   dependencies: [gtkmm],
 )
 test('m4-ramp', m4_ramp)
+
+m5_finish = executable(
+  'space-patrol-m5-finish',
+  'tests/test_m5_finish.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/settings.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('m5-finish', m5_finish)
 
 install_data(
   'data/space-patrol.desktop',

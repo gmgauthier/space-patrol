@@ -60,7 +60,11 @@ void World::reset()
   arrived_ = false;
   docking_ = false;
   shields_ = true;
+  engines_ok_ = true;
+  weapons_ok_ = true;
+  scanner_ok_ = true;
   radio_ = true;
+  damage_salt_ = 1;
   group_cleared_ = false;
   scored_end_ = false;
   warp_left_ = 0;
@@ -177,6 +181,21 @@ void World::set_hull(double hull)
   check_lose();
 }
 
+void World::set_engines(bool ok)
+{
+  engines_ok_ = ok;
+}
+
+void World::set_weapons(bool ok)
+{
+  weapons_ok_ = ok;
+}
+
+void World::set_scanner(bool ok)
+{
+  scanner_ok_ = ok;
+}
+
 void World::set_radio(bool ok)
 {
   radio_ = ok;
@@ -226,8 +245,10 @@ void World::note_hit()
     return;
   if (shields_)
     energy_ = std::max(0.0, energy_ - kHitShield);
-  else
+  else {
     hull_ = std::max(0.0, hull_ - kHitHull);
+    damage_system();
+  }
   check_lose();
 }
 
@@ -654,6 +675,7 @@ void World::tick_dock(double dt)
   dock_left_ = 0;
   energy_ = kMaxEnergy;
   hull_ = kMaxHull;
+  repair_systems();
 }
 
 void World::drain(double dt)
@@ -739,6 +761,39 @@ void World::spawn_next_group()
     if (!spawn_one())
       return;
   }
+}
+
+void World::damage_system()
+{
+  int choices[4];
+  int count = 0;
+  if (engines_ok_)
+    choices[count++] = 0;
+  if (weapons_ok_)
+    choices[count++] = 1;
+  if (scanner_ok_)
+    choices[count++] = 2;
+  if (radio_)
+    choices[count++] = 3;
+  if (count == 0)
+    return;
+  const int pick = choices[damage_salt_++ % count];
+  if (pick == 0)
+    engines_ok_ = false;
+  else if (pick == 1)
+    weapons_ok_ = false;
+  else if (pick == 2)
+    scanner_ok_ = false;
+  else
+    radio_ = false;
+}
+
+void World::repair_systems()
+{
+  engines_ok_ = true;
+  weapons_ok_ = true;
+  scanner_ok_ = true;
+  radio_ = true;
 }
 
 int World::live_groups() const

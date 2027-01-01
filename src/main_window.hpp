@@ -23,6 +23,8 @@ class MainWindow : public Gtk::Window {
   void on_about();
   bool on_frame();
   bool on_delete_event(GdkEventAny* event) override;
+  void apply_geometry();
+  void store_settings();
 
   Gtk::MenuItem* add_item(Gtk::Menu& menu, const Glib::ustring& label,
                           const sigc::slot<void()>& slot, guint key = 0,

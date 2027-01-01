@@ -2,15 +2,19 @@
 
 **Vended by Grok Build**
 
+![Space Patrol battle window over Vale](brand/screenshot-cockpit.png)
+
 A space-combat guest for The Lunduke Computer Operating System (LCOS). The play is the 1986 Atari XE cockpit-and-chart game: defend a home star system, warp from the system chart, and fight from the battle window.
 
 Display name: **Space Patrol**. Binary: `space-patrol`. Unlicense.
 
 LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLunduke/LCOS)
 
+![Space Patrol system chart](brand/screenshot-chart.png)
+
 ## Status
 
-**0.5.0.** The M4 ramp: command ship closers, saucers after the destroyer gate, score, rank, and a saved high score. Completing the development plan is **1.0**. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.0.0.** The completed plan: cockpit, chart, warp, fights, campaign pressure, the ramp, score, and rank. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|
