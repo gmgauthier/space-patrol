@@ -79,6 +79,7 @@ void World::reset()
   opening.raiders = 5;
   opening.saucers = 0;
   opening.command = true;
+  opening.command_hull = 3;
   opening.attacking = true;
   opening.alive = true;
   opening.speed = kGroupSpeed;
@@ -91,6 +92,7 @@ void World::reset()
   inbound.raiders = 3;
   inbound.saucers = 0;
   inbound.command = true;
+  inbound.command_hull = 3;
   inbound.attacking = false;
   inbound.alive = true;
   inbound.speed = kGroupSpeed;
@@ -111,6 +113,7 @@ void World::tick(double dt)
   }
 
   tick_groups(dt);
+  retarget_empty_worlds();
 
   if (warping_) {
     warp_left_ -= dt;
@@ -215,7 +218,12 @@ bool World::request_warp()
     stick_x_ = 0;
     stick_y_ = 0;
     check_lose();
-    return lost_ == Lose::None;
+    if (lost_ != Lose::None) {
+      warping_ = false;
+      warp_left_ = 0;
+      return false;
+    }
+    return true;
   }
   if (!warp_body(circled_))
     return false;
@@ -228,7 +236,12 @@ bool World::request_warp()
   stick_x_ = 0;
   stick_y_ = 0;
   check_lose();
-  return lost_ == Lose::None;
+  if (lost_ != Lose::None) {
+    warping_ = false;
+    warp_left_ = 0;
+    return false;
+  }
+  return true;
 }
 
 bool World::consume_arrival()
@@ -252,19 +265,38 @@ void World::note_hit()
   check_lose();
 }
 
+Group* World::fighting_group()
+{
+  if (location_group_ >= 0 && location_group_ < static_cast<int>(groups_.size())) {
+    Group& group = groups_[static_cast<std::size_t>(location_group_)];
+    if (group.alive)
+      return &group;
+    return nullptr;
+  }
+  for (Group& candidate : groups_) {
+    if (candidate.alive && candidate.attacking && candidate.target == location_)
+      return &candidate;
+  }
+  return nullptr;
+}
+
+void World::clear_group(Group& group)
+{
+  group.alive = false;
+  group.attacking = false;
+  group.command = false;
+  group.command_hull = 0;
+  ++groups_cleared_;
+  group_cleared_ = true;
+  if (location_group_ >= 0 && location_group_ < static_cast<int>(groups_.size()) &&
+      groups_[static_cast<std::size_t>(location_group_)].id == group.id)
+    location_group_ = -1;
+  spawn_next_group();
+}
+
 void World::note_raiders(int left)
 {
-  Group* group = nullptr;
-  if (location_group_ >= 0 && location_group_ < static_cast<int>(groups_.size()))
-    group = &groups_[static_cast<std::size_t>(location_group_)];
-  else {
-    for (Group& candidate : groups_) {
-      if (candidate.alive && candidate.attacking && candidate.target == location_) {
-        group = &candidate;
-        break;
-      }
-    }
-  }
+  Group* group = fighting_group();
   if (group == nullptr)
     return;
   group->raiders = std::max(0, left);
@@ -272,17 +304,7 @@ void World::note_raiders(int left)
 
 void World::note_saucers(int left)
 {
-  Group* group = nullptr;
-  if (location_group_ >= 0 && location_group_ < static_cast<int>(groups_.size()))
-    group = &groups_[static_cast<std::size_t>(location_group_)];
-  else {
-    for (Group& candidate : groups_) {
-      if (candidate.alive && candidate.attacking && candidate.target == location_) {
-        group = &candidate;
-        break;
-      }
-    }
-  }
+  Group* group = fighting_group();
   if (group == nullptr)
     return;
   group->saucers = std::max(0, left);
@@ -290,28 +312,38 @@ void World::note_saucers(int left)
 
 void World::note_command(bool alive)
 {
-  Group* group = nullptr;
-  if (location_group_ >= 0 && location_group_ < static_cast<int>(groups_.size()))
-    group = &groups_[static_cast<std::size_t>(location_group_)];
-  else {
-    for (Group& candidate : groups_) {
-      if (candidate.alive && candidate.attacking && candidate.target == location_) {
-        group = &candidate;
-        break;
-      }
-    }
-  }
+  Group* group = fighting_group();
   if (group == nullptr)
     return;
   group->command = alive;
-  if (group->raiders <= 0 && group->saucers <= 0 && !group->command) {
-    group->alive = false;
-    group->attacking = false;
-    ++groups_cleared_;
-    group_cleared_ = true;
-    if (location_group_ >= 0)
-      location_group_ = -1;
-    spawn_next_group();
+  if (!alive)
+    group->command_hull = 0;
+  if (group->raiders <= 0 && group->saucers <= 0 && !group->command)
+    clear_group(*group);
+}
+
+void World::note_command_hull(int hull)
+{
+  Group* group = fighting_group();
+  if (group == nullptr)
+    return;
+  group->command_hull = std::max(0, hull);
+  if (group->command_hull <= 0)
+    group->command = false;
+}
+
+void World::note_group(int id, int raiders, int saucers, bool command, int command_hull)
+{
+  for (Group& group : groups_) {
+    if (group.id != id || !group.alive)
+      continue;
+    group.raiders = std::max(0, raiders);
+    group.saucers = std::max(0, saucers);
+    group.command = command;
+    group.command_hull = command ? std::max(0, command_hull) : 0;
+    if (group.raiders <= 0 && group.saucers <= 0 && !group.command)
+      clear_group(group);
+    return;
   }
 }
 
@@ -331,6 +363,7 @@ int World::add_group(int target, int raiders, int saucers, bool command, Vec2 po
   group.raiders = raiders;
   group.saucers = saucers;
   group.command = command;
+  group.command_hull = command ? 3 : 0;
   group.attacking = false;
   group.alive = true;
   group.speed = kGroupSpeed;
@@ -414,6 +447,15 @@ const Group* World::group_at(int index) const
   if (!group.alive)
     return nullptr;
   return &group;
+}
+
+const Group* World::group_by_id(int id) const
+{
+  for (const Group& group : groups_) {
+    if (group.alive && group.id == id)
+      return &group;
+  }
+  return nullptr;
 }
 
 int World::cities_left() const
@@ -592,7 +634,7 @@ void World::refresh_circled()
 
 void World::clamp_cursor()
 {
-  const double limit = kStationOrbit + 0.55;
+  const double limit = kRim;
   const double r = std::sqrt(cursor_.x * cursor_.x + cursor_.y * cursor_.y);
   if (r > limit && r > 0.0) {
     cursor_.x *= limit / r;
@@ -626,6 +668,7 @@ bool World::warp_group(int index) const
 
 void World::tick_groups(double dt)
 {
+  bool station_lost = false;
   for (Group& group : groups_) {
     if (!group.alive)
       continue;
@@ -652,6 +695,7 @@ void World::tick_groups(double dt)
             target.alive = false;
             group.alive = false;
             group.attacking = false;
+            station_lost = true;
           }
         }
       }
@@ -669,6 +713,33 @@ void World::tick_groups(double dt)
       sync_attack_pos(group);
     }
   }
+  if (station_lost)
+    spawn_next_group();
+}
+
+void World::retarget_empty_worlds()
+{
+  for (Group& group : groups_) {
+    if (!group.alive || group.target < 0 || group.target >= static_cast<int>(bodies_.size()))
+      continue;
+    const Body& target = bodies_[static_cast<std::size_t>(group.target)];
+    if ((target.kind == BodyKind::World || target.kind == BodyKind::Moon) && target.cities <= 0)
+      retarget_group(group);
+  }
+}
+
+void World::retarget_group(Group& group)
+{
+  const int next = pick_target();
+  if (next < 0 || next == group.target) {
+    group.alive = false;
+    group.attacking = false;
+    return;
+  }
+  group.target = next;
+  group.attacking = false;
+  group.city_wait = 0;
+  group.station_wait = 0;
 }
 
 void World::tick_dock(double dt)
@@ -701,8 +772,13 @@ void World::check_lose()
     lost_ = Lose::Cities;
   else if (stations_left() <= 0)
     lost_ = Lose::Stations;
-  if (lost_ != Lose::None)
+  if (lost_ != Lose::None) {
+    warping_ = false;
+    warp_left_ = 0;
+    docking_ = false;
+    dock_left_ = 0;
     finish_score();
+  }
 }
 
 void World::arrive_at(int body, int group)
@@ -752,6 +828,7 @@ void World::spawn_next_group()
     group.raiders = 3 + (groups_cleared_ % 3);
     group.saucers = with_saucers ? 1 + (groups_cleared_ % 2) : 0;
     group.command = true;
+    group.command_hull = 3;
     group.attacking = false;
     group.alive = true;
     group.speed = kGroupSpeed + 0.03 * static_cast<double>(groups_cleared_);
@@ -828,7 +905,7 @@ int World::pick_target()
     const Body& body = bodies_[static_cast<std::size_t>(i)];
     if (!body.alive)
       continue;
-    if (body.kind == BodyKind::World || body.kind == BodyKind::Moon)
+    if ((body.kind == BodyKind::World || body.kind == BodyKind::Moon) && body.cities > 0)
       choices.push_back(i);
     else if (body.kind == BodyKind::Station)
       choices.push_back(i);

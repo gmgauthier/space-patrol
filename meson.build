@@ -1,7 +1,7 @@
 project(
   'space-patrol',
   'cpp',
-  version: '1.0.9',
+  version: '1.1.0',
   license: 'Unlicense',
   meson_version: '>=0.56',
   default_options: [
@@ -177,6 +177,19 @@ chart_labels = executable(
   dependencies: [gtkmm],
 )
 test('chart-labels', chart_labels)
+
+playtest = executable(
+  'space-patrol-playtest',
+  'tests/test_playtest.cpp',
+  'src/playfield.cpp',
+  'src/world.cpp',
+  'src/battle.cpp',
+  'src/starfield.cpp',
+  'src/joystick.cpp',
+  include_directories: inc,
+  dependencies: [gtkmm],
+)
+test('playtest', playtest)
 
 install_data(
   'data/space-patrol.desktop',

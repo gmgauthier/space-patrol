@@ -34,6 +34,7 @@ struct Group {
   int raiders = 0;
   int saucers = 0;
   bool command = false;
+  int command_hull = 3;
   bool attacking = false;
   bool alive = true;
   double speed = 0.60;
@@ -49,10 +50,11 @@ class World {
   static constexpr double kWarpCost = 6.0;
   static constexpr double kWarpTime = 1.10;
   static constexpr double kDockTime = 1.40;
-  static constexpr double kCursorSpeed = 2.20;
+  static constexpr double kCursorSpeed = 1.35;
   static constexpr double kCapture = 0.48;
   static constexpr double kStationOrbit = 3.45;
-  static constexpr double kRim = 4.20;
+  static constexpr double kRim = 4.00;
+  static constexpr double kEnergyLow = 20.0;
   static constexpr double kIdleDrain = 0.06;
   static constexpr double kShieldDrain = 0.42;
   static constexpr double kHitShield = 3.5;
@@ -84,6 +86,8 @@ class World {
   void note_raiders(int left);
   void note_saucers(int left);
   void note_command(bool alive);
+  void note_command_hull(int hull);
+  void note_group(int id, int raiders, int saucers, bool command, int command_hull);
   bool consume_group_cleared();
 
   int add_group(int target, int raiders, int saucers, bool command, Vec2 pos);
@@ -97,6 +101,10 @@ class World {
   bool warping() const
   {
     return warping_;
+  }
+  double warp_left() const
+  {
+    return warp_left_;
   }
   bool docking() const
   {
@@ -180,6 +188,7 @@ class World {
   }
   const Group* group_here() const;
   const Group* group_at(int index) const;
+  const Group* group_by_id(int id) const;
 
   int cities_left() const;
   int stations_left() const;
@@ -210,6 +219,10 @@ class World {
   void start_dock();
   void sync_attack_pos(Group& group);
   void spawn_next_group();
+  void retarget_empty_worlds();
+  void retarget_group(Group& group);
+  Group* fighting_group();
+  void clear_group(Group& group);
   void damage_system();
   void repair_systems();
   int live_groups() const;

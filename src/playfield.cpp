@@ -30,7 +30,7 @@ ChartMap chart_map(int width, int height)
   map.cx = width * 0.5;
   map.cy = height * 0.50;
   const double span = std::min(width, height) * 0.40;
-  map.scale = span / (World::kStationOrbit + 0.55);
+  map.scale = span / World::kRim;
   return map;
 }
 
@@ -194,6 +194,8 @@ void Playfield::reset()
   joy_fire_was_ = joystick_.fire();
   world_.reset();
   battle_.reset(1);
+  fight_group_id_ = -1;
+  lose_shown_ = false;
   battle_.set_place_name(world_.place_name());
   battle_.set_over_world(world_.over_world());
   start_fight();
@@ -215,6 +217,11 @@ void Playfield::tick(double dt)
   joy_fire_was_ = joy_fire;
 
   if (world_.lost() != Lose::None) {
+    if (!lose_shown_) {
+      battle_.clear_fight();
+      fight_group_id_ = -1;
+      lose_shown_ = true;
+    }
     queue_draw();
     return;
   }
@@ -286,10 +293,13 @@ void Playfield::apply_held_keys()
 void Playfield::start_fight()
 {
   const Group* group = world_.group_here();
-  if (group != nullptr)
-    battle_.begin_fight(group->raiders, group->saucers, true);
-  else
+  if (group != nullptr) {
+    fight_group_id_ = group->id;
+    battle_.begin_fight(group->raiders, group->saucers, group->command, group->command_hull);
+  } else {
+    fight_group_id_ = -1;
     battle_.clear_fight();
+  }
 }
 
 void Playfield::meet_here()
@@ -309,13 +319,22 @@ void Playfield::sync_campaign()
   world_.add_score(battle_.take_raider_kills() * 100);
   world_.add_score(battle_.take_saucer_kills() * 500);
   world_.add_score(battle_.take_command_kills() * 5000);
-  if (world_.group_here() != nullptr) {
-    world_.note_raiders(battle_.raiders_alive());
-    world_.note_saucers(battle_.saucers_left());
-    if (battle_.command_alive())
-      world_.note_command(true);
-    else if (battle_.fight_cleared())
-      world_.note_command(false);
+  if (fight_group_id_ >= 0) {
+    const Group* fought = world_.group_by_id(fight_group_id_);
+    if (fought != nullptr) {
+      bool command = battle_.command_alive();
+      int hull = battle_.command_hull();
+      if (!command && fought->command && !battle_.fight_cleared()) {
+        command = true;
+        hull = fought->command_hull;
+      }
+      world_.note_group(fight_group_id_, battle_.raiders_alive(), battle_.saucers_left(), command,
+                        hull);
+      if (world_.group_by_id(fight_group_id_) == nullptr)
+        fight_group_id_ = -1;
+    } else {
+      fight_group_id_ = -1;
+    }
   }
   if (world_.lost() != Lose::None && world_.score() > high_score_) {
     high_score_ = world_.score();
@@ -380,11 +399,16 @@ std::string Playfield::hud_message() const
     return "WARP";
   if (world_.docking())
     return "DOCKING";
-  if (battle_.view() == View::Chart)
+  if (battle_.view() == View::Chart) {
+    if (world_.energy() > 0.0 && world_.energy() <= World::kEnergyLow)
+      return "ENERGY LOW";
     return world_.chart_message();
-  if (!world_.radio())
-    return "RADIO OUT";
-  return battle_.message();
+  }
+  const std::string fight = battle_.message();
+  if (world_.energy() > 0.0 && world_.energy() <= World::kEnergyLow &&
+      (fight.rfind("ORBIT ", 0) == 0 || fight == "OPEN SPACE"))
+    return "ENERGY LOW";
+  return fight;
 }
 
 void Playfield::paint_to(const Cairo::RefPtr<Cairo::Context>& cr, int width, int height)
@@ -417,18 +441,82 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
     cr->fill();
   }
 
-  if (world_.warping()) {
-    cr->set_source_rgba(0.55, 0.75, 1.0, 0.18);
+  if (world_.warping() && world_.lost() == Lose::None) {
+    const double progress = 1.0 - std::clamp(world_.warp_left() / World::kWarpTime, 0.0, 1.0);
+    cr->set_source_rgba(0.18, 0.32, 0.62, 0.28);
     cr->paint();
+    const double cx = width * 0.5;
+    const double cy = height * 0.48;
+    for (int ring = 0; ring < 8; ++ring) {
+      const double t = std::fmod(progress * 1.6 + ring * 0.12, 1.0);
+      const double radius = 18.0 + t * std::min(width, height) * 0.55;
+      cr->set_source_rgba(0.55, 0.78, 1.0, 0.55 * (1.0 - t));
+      cr->set_line_width(2.0);
+      cr->arc(cx, cy, radius, 0, 2.0 * M_PI);
+      cr->stroke();
+    }
+    cr->set_source_rgba(0.75, 0.88, 1.0, 0.70);
+    cr->set_line_width(1.4);
+    for (int spoke = 0; spoke < 12; ++spoke) {
+      const double angle = spoke * (M_PI / 6.0) + progress * 0.8;
+      cr->move_to(cx + std::cos(angle) * 16.0, cy + std::sin(angle) * 16.0);
+      cr->line_to(cx + std::cos(angle) * std::min(width, height) * 0.48,
+                  cy + std::sin(angle) * std::min(width, height) * 0.48);
+      cr->stroke();
+    }
   } else if (battle_.over_world()) {
     const double horizon = height * 0.72;
-    cr->set_source_rgb(0.10, 0.28, 0.22);
+    const std::string place = world_.place_name();
+    double fill_r = 0.10;
+    double fill_g = 0.28;
+    double fill_b = 0.22;
+    double line_r = 0.18;
+    double line_g = 0.46;
+    double line_b = 0.34;
+    if (place == "NIVAL") {
+      fill_r = 0.42;
+      fill_g = 0.58;
+      fill_b = 0.72;
+      line_r = 0.78;
+      line_g = 0.90;
+      line_b = 0.98;
+    } else if (place == "DUNE") {
+      fill_r = 0.48;
+      fill_g = 0.32;
+      fill_b = 0.14;
+      line_r = 0.82;
+      line_g = 0.62;
+      line_b = 0.28;
+    } else if (place == "PELLA") {
+      fill_r = 0.28;
+      fill_g = 0.30;
+      fill_b = 0.32;
+      line_r = 0.62;
+      line_g = 0.66;
+      line_b = 0.68;
+    }
+    cr->set_source_rgb(fill_r, fill_g, fill_b);
     cr->rectangle(0, horizon, width, height - horizon);
     cr->fill();
-    cr->set_source_rgb(0.18, 0.46, 0.34);
+    cr->set_source_rgb(line_r, line_g, line_b);
     cr->set_line_width(2.0);
     cr->move_to(0, horizon);
     cr->curve_to(width * 0.35, horizon - 18, width * 0.65, horizon - 18, width, horizon);
+    cr->stroke();
+  } else if (world_.location() >= World::kFirstStation && world_.body(world_.location()).alive) {
+    const double hx = width * 0.50;
+    const double hy = height * 0.78;
+    cr->set_source_rgb(0.22, 0.26, 0.18);
+    cr->rectangle(hx - 70, hy - 10, 140, 28);
+    cr->fill();
+    cr->set_source_rgb(0.72, 0.78, 0.55);
+    cr->set_line_width(2.0);
+    cr->rectangle(hx - 70, hy - 10, 140, 28);
+    cr->stroke();
+    cr->rectangle(hx - 18, hy - 28, 36, 18);
+    cr->stroke();
+    cr->move_to(hx - 50, hy + 4);
+    cr->line_to(hx + 50, hy + 4);
     cr->stroke();
   }
 
@@ -446,6 +534,8 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       const double len = std::clamp(22.0 / pulse.z, 5.0, 16.0);
       if (pulse.misfire)
         cr->set_source_rgb(0.98, 0.48, 0.22);
+      else if (pulse.ion)
+        cr->set_source_rgb(0.72, 0.48, 0.98);
       else
         cr->set_source_rgb(0.62, 0.98, 0.90);
       cr->set_line_width(2.6);
@@ -483,7 +573,7 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       const ScreenStar shot = battle_.starfield().project(mark, width, height);
       if (shot.x < -20 || shot.y < -20 || shot.x >= width + 20 || shot.y >= height + 20)
         continue;
-      const double size = std::clamp(16.0 / raider.z, 3.5, 13.0);
+      const double size = std::clamp(26.0 / raider.z, 6.0, 20.0);
       cr->set_source_rgb(0.92, 0.42, 0.28);
       cr->move_to(shot.x, shot.y - size);
       cr->line_to(shot.x + size * 0.72, shot.y);
@@ -509,7 +599,7 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       mark.y = saucer.y;
       mark.z = saucer.z;
       const ScreenStar shot = battle_.starfield().project(mark, width, height);
-      const double size = std::clamp(22.0 / saucer.z, 5.0, 16.0);
+      const double size = std::clamp(30.0 / saucer.z, 8.0, 22.0);
       cr->set_source_rgb(saucer.shields_up ? 0.42 : 0.78, 0.72, saucer.shields_up ? 0.88 : 0.32);
       cr->save();
       cr->translate(shot.x, shot.y);
@@ -525,7 +615,7 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
       mark.y = battle_.command().y;
       mark.z = battle_.command().z;
       const ScreenStar shot = battle_.starfield().project(mark, width, height);
-      const double size = std::clamp(34.0 / battle_.command().z, 8.0, 22.0);
+      const double size = std::clamp(42.0 / battle_.command().z, 10.0, 28.0);
       cr->set_source_rgb(0.72, 0.38, 0.82);
       cr->rectangle(shot.x - size, shot.y - size * 0.45, size * 2.0, size * 0.90);
       cr->fill();
@@ -543,9 +633,42 @@ void Playfield::paint_cockpit(const Cairo::RefPtr<Cairo::Context>& cr, int width
     cr->line_to(cx, cy + 10);
     cr->stroke();
   } else {
-    cr->rectangle(cx - 16, cy - 12, 10, 24);
-    cr->rectangle(cx + 6, cy - 12, 10, 24);
+    cr->arc(cx, cy, 11.0, 0, 2.0 * M_PI);
     cr->stroke();
+    cr->move_to(cx - 18, cy);
+    cr->line_to(cx - 8, cy);
+    cr->move_to(cx + 8, cy);
+    cr->line_to(cx + 18, cy);
+    cr->move_to(cx, cy - 18);
+    cr->line_to(cx, cy - 8);
+    cr->move_to(cx, cy + 8);
+    cr->line_to(cx, cy + 18);
+    cr->stroke();
+  }
+
+  if (world_.lost() != Lose::None) {
+    cr->set_source_rgba(0.02, 0.03, 0.06, 0.88);
+    cr->paint();
+    cr->select_font_face("Sans", Cairo::FONT_SLANT_NORMAL, Cairo::FONT_WEIGHT_BOLD);
+    cr->set_font_size(28);
+    cr->set_source_rgb(0.95, 0.82, 0.35);
+    const std::string lose = world_.lose_message();
+    Cairo::TextExtents lose_ext;
+    cr->get_text_extents(lose, lose_ext);
+    cr->move_to((width - lose_ext.width) * 0.5, height * 0.42);
+    cr->show_text(lose);
+    cr->set_font_size(16);
+    cr->set_source_rgb(0.90, 0.93, 0.86);
+    const std::string rank = world_.rank();
+    Cairo::TextExtents rank_ext;
+    cr->get_text_extents(rank, rank_ext);
+    cr->move_to((width - rank_ext.width) * 0.5, height * 0.42 + 32);
+    cr->show_text(rank);
+    const char* again = "F2  NEW RUN";
+    Cairo::TextExtents again_ext;
+    cr->get_text_extents(again, again_ext);
+    cr->move_to((width - again_ext.width) * 0.5, height * 0.42 + 58);
+    cr->show_text(again);
   }
 }
 
@@ -603,8 +726,11 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     } else {
       cr->set_source_rgb(r, g, b);
       if (body.kind == BodyKind::Station) {
-        cr->rectangle(x - 4.0, y - 4.0, 8.0, 8.0);
+        cr->rectangle(x - 5.0, y - 4.0, 10.0, 8.0);
         cr->fill();
+        cr->set_line_width(1.2);
+        cr->rectangle(x - 8.0, y - 7.0, 16.0, 14.0);
+        cr->stroke();
       } else {
         const double radius = body.kind == BodyKind::Moon ? 3.5 : 6.0;
         cr->arc(x, y, radius, 0, 2.0 * M_PI);
@@ -627,11 +753,17 @@ void Playfield::paint_chart(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
       }
       cr->set_source_rgb(0.92, 0.32, 0.28);
       for (int n = 0; n < 4; ++n) {
-        const double ox = (n % 2 == 0) ? -3.0 : 3.0;
-        const double oy = (n < 2) ? -3.0 : 3.0;
-        cr->arc(gx + ox, gy + oy, 1.8, 0, 2.0 * M_PI);
+        const double ox = (n % 2 == 0) ? -5.0 : 5.0;
+        const double oy = (n < 2) ? -5.0 : 5.0;
+        cr->arc(gx + ox, gy + oy, 2.8, 0, 2.0 * M_PI);
         cr->fill();
       }
+      cr->set_source_rgb(0.98, 0.72, 0.42);
+      cr->set_font_size(10);
+      const std::string tag = "G" + std::to_string(group->id);
+      cr->move_to(gx + 10.0, gy - 8.0);
+      cr->show_text(tag);
+      cr->set_font_size(11);
     }
   }
 
@@ -793,47 +925,70 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
   cr->move_to(width - 128, 23);
   cr->show_text(high_text);
 
-  cr->set_font_size(12);
+  const bool compact = width < 760;
+  const double bar_w = compact ? 52.0 : 72.0;
+  const double energy_bar_x = compact ? 58.0 : 68.0;
+  const double hull_label_x = energy_bar_x + bar_w + (compact ? 8.0 : 10.0);
+  const double hull_bar_x = compact ? 168.0 : 186.0;
+
+  cr->set_font_size(compact ? 11 : 12);
   cr->move_to(12, height - 13);
   cr->show_text("ENERGY");
   cr->set_source_rgb(0.18, 0.22, 0.20);
-  cr->rectangle(68, height - 24, 72, 10);
+  cr->rectangle(energy_bar_x, height - 24, bar_w, 10);
   cr->fill();
-  const double energy_w = 72.0 * (world_.energy() / World::kMaxEnergy);
-  cr->set_source_rgb(0.25, 0.72, 0.38);
-  cr->rectangle(68, height - 24, energy_w, 10);
+  const double energy_w = bar_w * (world_.energy() / World::kMaxEnergy);
+  if (world_.energy() <= World::kEnergyLow)
+    cr->set_source_rgb(0.90, 0.42, 0.18);
+  else
+    cr->set_source_rgb(0.25, 0.72, 0.38);
+  cr->rectangle(energy_bar_x, height - 24, energy_w, 10);
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
-  cr->move_to(150, height - 13);
+  cr->move_to(hull_label_x, height - 13);
   cr->show_text("HULL");
   cr->set_source_rgb(0.18, 0.22, 0.20);
-  cr->rectangle(186, height - 24, 72, 10);
+  cr->rectangle(hull_bar_x, height - 24, bar_w, 10);
   cr->fill();
   const double hull_frac = std::clamp(world_.hull() / World::kMaxHull, 0.0, 1.0);
-  const double hull_w = 72.0 * hull_frac;
+  const double hull_w = bar_w * hull_frac;
   if (hull_frac < 0.30)
     cr->set_source_rgb(0.90, 0.28, 0.22);
   else
     cr->set_source_rgb(0.82, 0.58, 0.24);
-  cr->rectangle(186, height - 24, hull_w, 10);
+  cr->rectangle(hull_bar_x, height - 24, hull_w, 10);
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
+  char speed_text[16];
+  std::snprintf(speed_text, sizeof(speed_text), "SPD %.1f", battle_.speed());
+  const double speed_x = hull_bar_x + bar_w + (compact ? 8.0 : 10.0);
+  cr->move_to(speed_x, height - 13);
+  cr->show_text(speed_text);
+  Cairo::TextExtents speed_ext;
+  cr->get_text_extents(speed_text, speed_ext);
+
   const char* weapon = battle_.bomb_sight() ? "BOMB" : (battle_.ion_cannon() ? "ION" : "PULSE");
-  cr->move_to(268, height - 13);
+  const double weapon_x = speed_x + speed_ext.width + (compact ? 8.0 : 12.0);
+  cr->move_to(weapon_x, height - 13);
   cr->show_text(weapon);
   Cairo::TextExtents weapon_ext;
   cr->get_text_extents(weapon, weapon_ext);
-  const double heat_label_x = 268 + weapon_ext.width + 16;
+  const double heat_label_x = weapon_x + weapon_ext.width + (compact ? 8.0 : 12.0);
   cr->move_to(heat_label_x, height - 13);
   cr->show_text("HEAT");
   Cairo::TextExtents heat_ext;
   cr->get_text_extents("HEAT", heat_ext);
-  const double heat_bar_x = heat_label_x + heat_ext.width + 8;
+  const double heat_bar_w = compact ? 48.0 : 70.0;
+  const double heat_bar_x = heat_label_x + heat_ext.width + 6;
   cr->set_source_rgb(0.18, 0.22, 0.20);
-  cr->rectangle(heat_bar_x, height - 24, 70, 10);
+  cr->rectangle(heat_bar_x, height - 24, heat_bar_w, 10);
   cr->fill();
+  cr->set_source_rgb(0.55, 0.58, 0.48);
+  cr->set_line_width(1.0);
+  cr->rectangle(heat_bar_x, height - 24, heat_bar_w, 10);
+  cr->stroke();
   const double heat = std::clamp(battle_.heat(), 0.0, 1.0);
   if (battle_.overheated())
     cr->set_source_rgb(0.90, 0.28, 0.22);
@@ -841,16 +996,21 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
     cr->set_source_rgb(0.92, 0.62, 0.22);
   else
     cr->set_source_rgb(0.85, 0.78, 0.32);
-  cr->rectangle(heat_bar_x, height - 24, 70.0 * heat, 10);
+  cr->rectangle(heat_bar_x, height - 24, heat_bar_w * heat, 10);
   cr->fill();
 
   cr->set_source_rgb(0.90, 0.93, 0.86);
-  cr->move_to(heat_bar_x + 82, height - 13);
-  cr->show_text(battle_.shields() ? "SHIELDS" : "SHIELDS OFF");
+  const char* shields =
+      battle_.shields() ? (compact ? "SHLD" : "SHIELDS") : (compact ? "SHLD OFF" : "SHIELDS OFF");
+  const double shield_x = heat_bar_x + heat_bar_w + (compact ? 8.0 : 12.0);
+  cr->move_to(shield_x, height - 13);
+  cr->show_text(shields);
   Cairo::TextExtents shield_ext;
-  cr->get_text_extents(battle_.shields() ? "SHIELDS" : "SHIELDS OFF", shield_ext);
-  cr->move_to(heat_bar_x + 82 + shield_ext.width + 16, height - 13);
-  if (battle_.scanner_systems()) {
+  cr->get_text_extents(shields, shield_ext);
+  cr->move_to(shield_x + shield_ext.width + (compact ? 8.0 : 12.0), height - 13);
+  if (!world_.radio()) {
+    cr->show_text(compact ? "RADIO" : "RADIO OUT");
+  } else if (battle_.scanner_systems()) {
     std::string systems = "SYS";
     systems += world_.engines_ok() ? " E" : " e";
     systems += world_.weapons_ok() ? " W" : " w";
@@ -858,7 +1018,7 @@ void Playfield::paint_hud(const Cairo::RefPtr<Cairo::Context>& cr, int width, in
     systems += world_.radio() ? " R" : " r";
     cr->show_text(systems);
   } else {
-    cr->show_text("TARGETS");
+    cr->show_text(compact ? "TGT" : "TARGETS");
   }
 }
 
@@ -904,7 +1064,8 @@ bool Playfield::on_key_press_event(GdkEventKey* event)
       return true;
     case GDK_KEY_w:
     case GDK_KEY_W:
-      battle_.cycle_weapon();
+      if (battle_.view() == View::Cockpit)
+        battle_.cycle_weapon();
       notify();
       return true;
     case GDK_KEY_Control_L:

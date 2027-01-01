@@ -64,7 +64,7 @@ class Battle {
   static constexpr double kCruise = 1.15;
   static constexpr double kMinSpeed = 0.25;
   static constexpr double kMaxSpeed = 3.2;
-  static constexpr double kYawRate = 1.35;
+  static constexpr double kYawRate = 0.88;
   static constexpr double kClimbRate = 1.15;
   static constexpr double kSpeedStep = 1.6;
   static constexpr int kOpeningRaiders = 5;
@@ -101,7 +101,7 @@ class Battle {
 
   void clear_raiders();
   void add_raider(double x, double y, double z);
-  void begin_fight(int raiders, int saucers, bool command);
+  void begin_fight(int raiders, int saucers, bool command, int command_hull = kCommandHull);
   void clear_fight();
   int take_cutter_hits();
   int take_raider_kills();
@@ -176,6 +176,10 @@ class Battle {
   {
     return command_.alive;
   }
+  int command_hull() const
+  {
+    return command_.alive ? command_.hull : 0;
+  }
   int hits() const
   {
     return hits_;
@@ -219,6 +223,7 @@ class Battle {
   void spawn_raiders(int count);
   void spawn_saucers(int count);
   void spawn_command();
+  void set_command_hull(int hull);
   void try_fire();
   void tick_fight(double dt, double yaw_rate, double climb_rate);
   void tick_enemies(double dt, double yaw_rate, double climb_rate);
@@ -250,6 +255,7 @@ class Battle {
   bool command_seen_ = false;
   bool ion_ = false;
   int pending_saucers_ = 0;
+  int pending_command_hull_ = kCommandHull;
   bool engines_ok_ = true;
   bool weapons_ok_ = true;
   bool scanner_ok_ = true;

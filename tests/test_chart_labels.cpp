@@ -26,7 +26,7 @@ void chart_xy(int width, int height, space_patrol::Vec2 p, double& x, double& y)
   const double cx = width * 0.5;
   const double cy = height * 0.50;
   const double span = std::min(width, height) * 0.40;
-  const double scale = span / (space_patrol::World::kStationOrbit + 0.55);
+  const double scale = span / space_patrol::World::kRim;
   x = cx + p.x * scale;
   y = cy - p.y * scale;
 }

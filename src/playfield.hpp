@@ -78,6 +78,8 @@ class Playfield : public Gtk::DrawingArea {
   bool joy_fire_was_ = false;
   int high_score_ = 0;
   bool high_score_changed_ = false;
+  int fight_group_id_ = -1;
+  bool lose_shown_ = false;
   sigc::signal<void()> changed_;
 };
 

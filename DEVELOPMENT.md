@@ -10,7 +10,7 @@ Intended repos: https://gitea.scriptorium/gmgauthier/space-patrol (origin), http
 
 ## Status (2027-01-01)
 
-**1.0.9.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, start the fight when a group arrives at the cutter's current world, keep a warp to a transit group even if that group arrives during the warp, show hull on the HUD, keep a destroyed station gone on the chart, read a joystick stick and fire button, keep Rules Close below the last visible line, and keep the Vale and Pella chart labels apart.
+**1.1.0.** The completed plan, plus patches through 1.0.9, plus play-test work: a warp after a clear no longer wipes the next group, a fight keeps remaining ships and command-ship hull, a station kill spawns a replacement group, a group leaves a world with no cities, the ion cannon hits a shielded saucer, radio-out keeps cockpit messages, `W` does nothing on the chart, and the cockpit, chart, warp, lose screen, and HUD are easier to read.
 
 The rules below are the 1.0 game. Study the 1986 Atari 8-bit / XE game if a cockpit, chart, or fight-order rule is unclear, then write the rule here. That game’s names, ships, planets, sprites, and sounds stay with Atari. This guest uses original names and original drawings.
 
@@ -94,7 +94,7 @@ The cutter is locked in orbit over the current world, or in open space when the 
 - Fire shoots, or warps when the chart is up and a destination is circled
 - Raiders fall to the pulse lasers
 - After the raiders, saucers attack if that group carries them. The ship computer selects the ion cannon
-- Saucers drop their shields while they fire on cities. That is the moment to hit them
+- Pulse lasers cannot hit a shielded saucer. The ion cannon can. Saucers also drop their shields while they fire
 - After the last saucer, or after the last raider when the group has no saucers, the command ship appears
 - Holding fire too long overheats the lasers and they misfire
 - `S` toggles shields. Shields drain energy
@@ -118,7 +118,7 @@ Chart time keeps running while the battle window is up. A group that reaches a w
 
 ### 5.4 Groups and the ramp
 
-A group is one fight: raiders, then saucers if that group carries them, then the command ship.
+A group is one fight: raiders, then saucers if that group carries them, then the command ship. Leaving a fight keeps the remaining raiders, saucers, and command-ship hull. A group that empties a world's cities retargets. A station kill spawns a replacement group.
 
 The run is a continuous loop:
 
@@ -145,7 +145,7 @@ Working numbers, tunable in play:
 
 Energy drains from shields, from warp, and from hits that get through. Energy at zero ends the run.
 
-Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart and drops messages.
+Hits can damage shields, engines, weapons, the scanner, or the radio. Damaged engines make the cutter move badly. A damaged scanner makes a fight harder. A damaged radio hides groups on the chart. Cockpit messages stay. Energy at or below 20 shows `ENERGY LOW`.
 
 A station docks automatically, refuels, and repairs. Stations are the only harbour. Direct star recharge is parked.
 
@@ -213,7 +213,7 @@ Space replaces the battle window with the chart, the trajectory line, and the re
 | `P` | Pause |
 | `S` | Shields |
 | `T` | Scanner mode |
-| `W` | Space weapons or bomb sight |
+| `W` | Space weapons or bomb sight, in the battle window |
 | F2 | New run |
 
 A joystick, when present, maps the same way: stick to steer, button to fire. Left Ctrl is fire so Space can stay the chart key, matching the 1986 split between the space bar and the stick button.
@@ -286,7 +286,7 @@ Shipped as `0.5.0`. Command ship ends every group. Saucers join after the destro
 
 ### M5 — 1.0
 
-Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release. `1.0.1` keeps a destroyed command ship gone so the group can clear. `1.0.2` lets invader groups catch orbiting worlds and the moon. `1.0.3` starts the fight when a group arrives at the cutter's current world. `1.0.4` keeps a warp to a transit group even if that group arrives during the warp. `1.0.5` shows hull on the HUD. `1.0.6` keeps a destroyed station gone on the chart. `1.0.7` reads a joystick stick and fire button. `1.0.8` keeps Rules Close below the last visible line. `1.0.9` keeps the Vale and Pella chart labels apart.
+Shipped as `1.0.0`. The completed plan. Chart, warp, fights, campaign pressure, the ramp, score, and rank. README already carries **Vended by Grok Build**. Tag `v1.0.0`. Sideboard discovery follows that release. `1.0.1` keeps a destroyed command ship gone so the group can clear. `1.0.2` lets invader groups catch orbiting worlds and the moon. `1.0.3` starts the fight when a group arrives at the cutter's current world. `1.0.4` keeps a warp to a transit group even if that group arrives during the warp. `1.0.5` shows hull on the HUD. `1.0.6` keeps a destroyed station gone on the chart. `1.0.7` reads a joystick stick and fire button. `1.0.8` keeps Rules Close below the last visible line. `1.0.9` keeps the Vale and Pella chart labels apart. `1.1.0` is the play-test pass: campaign sync, fight persistence, ion shields, radio messages, and the cockpit and chart drawings.
 
 ## 10. Parked
 

@@ -26,6 +26,7 @@ void Battle::reset(std::uint32_t seed)
   command_seen_ = false;
   ion_ = false;
   pending_saucers_ = 0;
+  pending_command_hull_ = kCommandHull;
   engines_ok_ = true;
   weapons_ok_ = true;
   scanner_ok_ = true;
@@ -145,6 +146,8 @@ void Battle::cycle_scanner()
 
 void Battle::cycle_weapon()
 {
+  if (view_ == View::Chart)
+    return;
   bomb_sight_ = !bomb_sight_;
   refresh_message();
 }
@@ -196,13 +199,14 @@ void Battle::add_raider(double x, double y, double z)
   refresh_message();
 }
 
-void Battle::begin_fight(int raiders, int saucers, bool command)
+void Battle::begin_fight(int raiders, int saucers, bool command, int command_hull)
 {
   campaign_ = true;
   engaged_ = raiders > 0 || saucers > 0 || command;
   wants_command_ = command;
   command_seen_ = false;
   pending_saucers_ = std::max(0, saucers);
+  pending_command_hull_ = command ? std::max(1, command_hull) : 0;
   pulses_.clear();
   bolts_.clear();
   hits_ = 0;
@@ -233,6 +237,7 @@ void Battle::clear_fight()
   wants_command_ = false;
   command_seen_ = false;
   pending_saucers_ = 0;
+  pending_command_hull_ = kCommandHull;
   raiders_.clear();
   saucers_.clear();
   pulses_.clear();
@@ -374,10 +379,10 @@ void Battle::spawn_raiders(int count)
   for (int i = 0; i < count; ++i) {
     Raider raider;
     raider.x = (next_unit() * 2.0 - 1.0) * 1.6;
-    raider.y = (next_unit() * 2.0 - 1.0) * 0.9;
+    raider.y = (next_unit() * 2.0 - 1.0) * 0.26;
     raider.z = 3.2 + next_unit() * 3.4;
     raider.vx = (next_unit() * 2.0 - 1.0) * 0.35;
-    raider.vy = (next_unit() * 2.0 - 1.0) * 0.22;
+    raider.vy = (next_unit() * 2.0 - 1.0) * 0.10;
     raider.alive = true;
     raiders_.push_back(raider);
   }
@@ -389,7 +394,7 @@ void Battle::spawn_saucers(int count)
   for (int i = 0; i < count; ++i) {
     Saucer saucer;
     saucer.x = (next_unit() * 2.0 - 1.0) * 1.4;
-    saucer.y = (next_unit() * 2.0 - 1.0) * 0.7;
+    saucer.y = (next_unit() * 2.0 - 1.0) * 0.28;
     saucer.z = 3.6 + next_unit() * 2.8;
     saucer.vx = (next_unit() * 2.0 - 1.0) * 0.22;
     saucer.vy = (next_unit() * 2.0 - 1.0) * 0.14;
@@ -403,12 +408,19 @@ void Battle::spawn_saucers(int count)
 void Battle::spawn_command()
 {
   command_.x = (next_unit() * 2.0 - 1.0) * 0.6;
-  command_.y = (next_unit() * 2.0 - 1.0) * 0.35;
+  command_.y = (next_unit() * 2.0 - 1.0) * 0.18;
   command_.z = 5.4;
   command_.vx = 0.12;
   command_.alive = true;
-  command_.hull = kCommandHull;
+  command_.hull = pending_command_hull_ > 0 ? pending_command_hull_ : kCommandHull;
   command_seen_ = true;
+}
+
+void Battle::set_command_hull(int hull)
+{
+  pending_command_hull_ = std::max(0, hull);
+  if (command_.alive)
+    command_.hull = pending_command_hull_;
 }
 
 void Battle::try_fire()
@@ -494,7 +506,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
     raider.z -= 0.55 * dt;
     if (raider.x > 2.4 || raider.x < -2.4)
       raider.vx = -raider.vx;
-    if (raider.y > 1.3 || raider.y < -1.3)
+    if (raider.y > 0.42 || raider.y < -0.42)
       raider.vy = -raider.vy;
     if (raider.z < Starfield::kNear + 0.12)
       raider.z = Starfield::kFar - 0.4;
@@ -509,7 +521,7 @@ void Battle::tick_enemies(double dt, double yaw_rate, double climb_rate)
     saucer.z -= 0.28 * dt;
     if (saucer.x > 2.2 || saucer.x < -2.2)
       saucer.vx = -saucer.vx;
-    if (saucer.y > 1.1 || saucer.y < -1.1)
+    if (saucer.y > 0.40 || saucer.y < -0.40)
       saucer.vy = -saucer.vy;
     if (saucer.z < Starfield::kNear + 0.18)
       saucer.z = Starfield::kFar - 0.5;
@@ -632,8 +644,6 @@ bool Battle::hit_pulse(Pulse& pulse)
     const double dz = pulse.z - saucer.z;
     if (dx * dx + dy * dy + dz * dz <= (radius + 0.06) * (radius + 0.06)) {
       if (campaign_ && saucer.shields_up && !pulse.ion)
-        continue;
-      if (campaign_ && saucer.shields_up && pulse.ion)
         continue;
       saucer.alive = false;
       pulse.live = false;

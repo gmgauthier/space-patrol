@@ -1,3 +1,11 @@
+space-patrol (1.1.0-1) unstable; urgency=medium
+
+  * Play-test fixes: warp no longer clears the next group, fights keep
+    remaining ships, ion hits shielded saucers, and the cockpit and chart
+    are easier to read.
+
+ -- Greg Gauthier <gmgauthier@protonmail.com>  Fri, 01 Jan 2027 20:17:20 +0000
+
 space-patrol (1.0.9-1) unstable; urgency=medium
 
   * Vale and Pella chart labels stay apart.

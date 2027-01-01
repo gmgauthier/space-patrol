@@ -48,8 +48,8 @@ int main(int argc, char** argv)
   Gtk::Button* close = find_widget<Gtk::Button>(dialog);
   CHECK(scroll != nullptr);
   CHECK(close != nullptr);
-  CHECK(dialog.get_allocated_width() >= 460);
-  CHECK(dialog.get_allocated_height() >= 360);
+  CHECK(dialog.get_allocated_width() >= 580);
+  CHECK(dialog.get_allocated_height() >= 620);
   CHECK(scroll->get_allocated_height() > 200);
   CHECK(close->get_allocated_height() > 16);
 

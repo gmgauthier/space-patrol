@@ -14,7 +14,7 @@ LCOS itself: [https://github.com/BryanLunduke/LCOS](https://github.com/BryanLund
 
 ## Status
 
-**1.0.9.** The completed plan, plus patches that keep a destroyed command ship gone, let invader groups catch orbiting worlds and the moon, start the fight when a group arrives at the cutter's current world, keep a warp to a transit group even if that group arrives during the warp, show hull on the HUD, keep a destroyed station gone on the chart, read a joystick stick and fire button, keep Rules Close below the last visible line, and keep the Vale and Pella chart labels apart. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
+**1.1.0.** The completed plan, plus play-test fixes: warp no longer clears the next group for free, a fight keeps remaining ships and command-ship hull, station kills spawn a replacement group, emptied worlds retarget, the ion cannon hits shielded saucers, radio-out keeps cockpit messages, and the cockpit, chart, warp, and HUD are easier to read. The plan of record is [DEVELOPMENT.md](DEVELOPMENT.md).
 
 | Doc | What |
 |---|---|
